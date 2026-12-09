@@ -3,7 +3,8 @@ import {Buffer} from "node:buffer";
 
 type Account={project_id:string;client_email:string;private_key:string};
 export type Profile={uid:string;email:string;events:boolean;raids:boolean;disabled:boolean;owner?:boolean};
-export class ApiError extends Error{constructor(public status:number,message:string){super(message)}}
+import {ApiError} from "./errors";
+export {ApiError};
 const vars=()=>env as unknown as Record<string,string>;
 export const setting=(key:string)=>vars()[key]||"";
 let oauth:{token:string;until:number}|undefined;
