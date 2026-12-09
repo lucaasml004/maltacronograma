@@ -628,7 +628,11 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
    POR FAZER: imagens/fontes otimizadas, npm audit (next), remover código do
      template (precisa do OK do João para apagar ficheiros), revisão visual
      humana (DONO-4), alojamento e publicação.
-  Reservas: libertadas após o merge do PR #2.
+  Reservas: libertadas (PR #2 integrado na main, 09/12/2026).
+  EM CURSO (09/12/2026, branch chore/remover-template, pedido do João):
+    apagar código e dependências do template que a app não usa
+    (components/ui, db, drizzle, examples, hooks, chatgpt-auth, utils...).
+    Reservados: package.json, package-lock.json, eslint.config.mjs.
 
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
