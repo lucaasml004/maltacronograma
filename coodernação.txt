@@ -412,7 +412,7 @@ Tarefa em curso:
   Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
 
 Ficheiros/áreas reservados:
-  Nenhum reservado neste momento.
+  coodernação.txt — Codex desta conversa: apenas protocolo da secção 11 e registo desta tarefa.
 
 Última entrega:
   Base do site, identidade 3D, Firebase, catálogo, sugestões e API de acessos.
@@ -429,6 +429,17 @@ Para cada atualização, acrescentar:
   Testes e resultado:
   Bloqueios:
   Próximo passo:
+
+REGISTO DE TAREFA — CODEX DESTA CONVERSA
+  Identificador: COORD-CODEX-PULL-PUSH
+  Data: 09/12/2026
+  Responsável: Codex desta conversa.
+  Estado: EM CURSO.
+  Tarefa: formalizar a regra obrigatória de pull, registo e push.
+  Ficheiros reservados: coodernação.txt, secção 11 e este registo da secção 12.
+  Escopo: apenas coordenação; não assumir as entregas 1, 2 e 3 do colega.
+  Verificação inicial: pull --ff-only efetuado; main atualizada; árvore limpa.
+  Próximo passo: fazer push deste registo antes de alterar o protocolo.
 
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
