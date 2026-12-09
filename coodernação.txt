@@ -1,0 +1,388 @@
+﻿COODERNAÇÃO — MALTA CRONOGRAMA
+Passagem de trabalho e coordenação entre colaboradores
+Atualizado em: 09/12/2026
+====================================================
+
+1. OBJETIVO
+
+Construir uma agenda pública da Malta Roleplay, pertencente à Santa Group.
+Idioma: português de Portugal.
+Fuso: Europe/Lisbon, com mudança automática entre hora de verão e inverno.
+Repositório privado: https://github.com/lucaasml004/maltacronograma
+Commit de referência antes deste documento: bb01b11.
+Pasta local original: C:/Users/pluca/sites/malta-cronograma
+
+O colega assume a implementação de código. Este documento serve para lhe
+passar o contexto e registar o que cada pessoa está a fazer.
+
+2. REQUISITOS ACORDADOS COM O DONO
+
+VISTA PÚBLICA
+- Consultar a agenda de qualquer dia.
+- Agenda vazia enquanto não forem anunciados eventos; sem dados de exemplo.
+- Visitantes não podem editar.
+- Duas abas: Cronograma e Assaltos.
+- Exportar cada aba para PNG Full HD horizontal: 1920 x 1080.
+
+CRONOGRAMA
+- Quatro eventos grandes separados dos eventos diários:
+  17h00, 19h00, 21h00 e 23h30.
+- Cada evento grande tem nome, horário e imagem carregada por quem o edita.
+- Eventos diários de hora em hora: 10h00, 11h00, 12h00, 13h00, 14h00,
+  15h00, 16h00, 18h00, 20h00, 22h00 e 23h00.
+- Festas: 14h30, 15h30, 16h30, 17h30, 18h30, 19h30, 20h30,
+  21h30, 22h30 e 23h30.
+- Os quatro eventos grandes não se repetem na lista de eventos diários.
+- Nomes de eventos e festas ficam guardados num catálogo no Firebase.
+- Sugerir cronograma: distribuir nomes aleatoriamente pelos horários.
+- Catálogos separados para eventos diários, eventos grandes e festas.
+- Sugestões ficam em rascunho até clicar em Guardar alterações.
+- Não repetir nomes; deixar horários vazios quando faltarem opções.
+- Opções: preencher apenas vazios ou substituir eventos/festas do dia.
+- A sugestão nunca altera assaltos.
+
+ASSALTOS
+- Aba independente.
+- Das 17h30 às 23h30, de 30 em 30 minutos.
+- Duas vagas por horário.
+- Campos: facção 1, facção 2, horário, local e rádio.
+- Preenchimento manual; sem sugestões aleatórias.
+
+CONTAS E PERMISSÕES
+- Administrador principal: o dono do projeto.
+- Só o principal gere contas e atribui acessos.
+- O principal introduz e-mail e palavra-passe inicial de cada colaborador.
+- Permissões: eventos/festas, assaltos, ou ambos.
+- Contas podem ser desativadas e reativadas.
+- Verificação de permissões no servidor, não apenas nos botões.
+- Não guardar palavras-passe em documentos Firestore.
+
+DESIGN
+- Usar a identidade Malta fornecida pelo dono: vermelho/rosa, branco e escuro.
+- Respeitar os modelos enviados de cronograma e confrontos.
+- O dono pediu um visual moderno, com muita qualidade e 3D real.
+- Já existe um símbolo Malta extrudido em Three.js, luzes, órbitas e partículas.
+- Manter o site utilizável, responsivo e legível.
+- Manter alternativa visual se WebGL falhar e respeitar movimento reduzido.
+- O dono pediu para deixar de controlar automaticamente o navegador/computador.
+  Continuar pelos ficheiros e terminal; não retomar controlo de UI por iniciativa.
+
+3. O QUE JÁ ESTÁ IMPLEMENTADO
+
+- Frontend das duas abas e estados vazios.
+- Edição de eventos, festas, imagens e confrontos.
+- Rascunho, Guardar alterações e descarte de rascunho.
+- Exportação de imagens 1920 x 1080.
+- Catálogo no Firebase e gerador de sugestões.
+- API de agenda, autenticação, contas, permissões e catálogo.
+- Firestore ligado ao projeto maltaroleplay-430fe.
+- Login com cookies HttpOnly e SameSite=Strict; Secure em HTTPS.
+- Renovação de sessão, controlo de origem e permissões no servidor.
+- Conta principal: configuração inicial local limitada ao e-mail autorizado.
+- E-mail principal definido apenas no ambiente local privado.
+- Preenchimento do e-mail no formulário inicial, no localhost.
+- Repositório GitHub criado e código enviado para main.
+- README, exemplo de variáveis, testes e verificação de segredos no staging.
+- Pré-visualização compilada com servidor de entrada local.
+
+4. BLOQUEIOS E LIMITES CONFIRMADOS
+
+FIREBASE AUTHENTICATION
+Na última verificação, o Firebase devolveu AUTH_NOT_INITIALIZED /
+CONFIGURATION_NOT_FOUND. O dono foi instruído a abrir:
+https://console.firebase.google.com/project/maltaroleplay-430fe/authentication
+
+Passo pendente: Começar > ativar E-mail/palavra-passe.
+Depois, no localhost: Configurar conta principal > preencher credenciais.
+O dono já forneceu as credenciais na conversa; NÃO estão neste documento,
+no código, no Git nem devem ser copiadas para tickets ou logs.
+
+A existência da conta principal ainda não foi confirmada.
+Não anunciar que o login está totalmente validado antes do teste real.
+Não criar um segundo dono nem substituir system/owner sem verificar.
+
+TESTES DE CONTAS
+Os testes integrados com utilizadores autenticados foram preparados,
+mas dependem da ativação do Authentication e não foram validados até ao fim.
+
+REVISÃO VISUAL
+Compilação, TypeScript, HTTP e testes funcionais foram verificados.
+A inspeção visual automática do navegador não foi concluída, porque o
+controlo do navegador falhou e depois o dono pediu para o interromper.
+Ainda é necessária revisão visual humana em desktop e telemóvel.
+Não afirmar que o 3D e a exportação foram visualmente aprovados.
+
+PUBLICAÇÃO
+Existe configuração de alojamento Sites em .openai/hosting.json.
+Não há publicação pública confirmada. O estado atual é local + GitHub.
+Definir o alojamento de produção e os segredos antes de publicar.
+
+5. ARQUITETURA E FICHEIROS PRINCIPAIS
+
+Stack:
+- React 19, TypeScript, Vinext/Vite e estrutura App Router.
+- Firebase via APIs REST no servidor, sem expor a conta de serviço.
+- Cloudflare Workers / Wrangler para execução da versão compilada.
+- Three.js para a cena 3D.
+- CSS e fontes locais DM Sans / Barlow Condensed.
+
+app/page.tsx
+  Entrada server-side, force-dynamic, delega a AgendaClient.
+
+app/layout.tsx
+  Metadados, favicon, fontes e layout.
+  suppressHydrationWarning está restrito ao body por atributos de extensões.
+
+components/agenda-client.tsx
+  Agenda, navegação, rascunhos, edição, imagens, gravação e exportação.
+
+components/access-panel.tsx
+  Login, configuração principal e gestão de contas/permissões.
+
+components/catalog-panel.tsx
+  Gestão de nomes e preparação de sugestões.
+
+components/malta-scene.tsx
+  Cena 3D, animação, alternativa visual e libertação de recursos.
+
+app/globals.css
+  Identidade visual e regras responsivas.
+
+lib/server/firebase.ts
+  Credencial do servidor, OAuth, Firestore, sessões e autorização.
+
+app/api/malta/[...path]/route.ts
+  GET/POST/PATCH para me, login, logout, setup, users, agenda e catalog.
+
+lib/schedule.ts
+  Horários e lógica pura das sugestões.
+
+lib/export-agenda.ts
+  Geração de PNG Full HD a partir dos dados selecionados.
+
+scripts/preview.mjs
+  Pré-visualização compilada:
+  entrada em localhost/127.0.0.1:3000 e Worker interno em 127.0.0.1:3100.
+  Usa cópia local da compilação e configuração em .sites-runtime/preview.
+  Normaliza o host e preserva o bloqueio de origens externas.
+
+scripts/test-database.mjs
+  Testes reais de CRUD, conflitos, leitura pública e proteção do Firestore.
+  Usa registos temporários e remove-os no final.
+
+scripts/provision-owner.mjs
+  Alternativa de configuração principal por terminal.
+  Recebe credenciais em stdin e não as escreve em ficheiros.
+  Só deve ser usado com autorização do dono e Authentication ativo.
+
+scripts/check-staged-secrets.mjs
+  Verificação de possíveis credenciais antes de commit/push.
+
+public/malta-symbol.png
+public/malta-brand.png
+public/malta-community.png
+public/fonts/
+  Imagens fornecidas pelo dono e fontes com licenças.
+
+6. DADOS E REGRAS FIREBASE
+
+Projeto: maltaroleplay-430fe.
+Firestore na região eur3.
+
+Coleções:
+- system/owner: UID da conta principal.
+- users/{uid}: e-mail, permissões e desativação.
+- days/{AAAA-MM-DD}/entries/{tipo_hora_vaga}: agenda.
+- catalog/{hash}: nomes reutilizáveis e estado ativo/inativo.
+
+Os documentos guardam os dados da aplicação num campo json, como string.
+Não presumir que cada campo de negócio é um campo nativo do Firestore.
+A versão updateTime do documento é usada para detetar conflitos.
+
+As regras Firestore observadas negam acesso direto de clientes.
+A leitura pública passa pela API da aplicação.
+A conta de serviço no servidor faz o acesso administrativo.
+
+A gravação de uma agenda também guarda os nomes de eventos/festas
+no catálogo, no mesmo commit.
+Imagens são comprimidas e ficam limitadas para caber nos documentos.
+
+Atenção ao formato de erro observado no Firestore:
+HTTP 400, mensagem "the stored version does not match the required base version".
+Este caso é tratado como conflito 409 pela aplicação.
+Não remover este tratamento por assumir que só existem erros 409/412.
+
+7. CONFIGURAÇÃO LOCAL SEM SEGREDOS NO REPOSITÓRIO
+
+Usar .dev.vars.example como referência e criar .dev.vars localmente.
+Variáveis:
+- FIREBASE_SERVICE_ACCOUNT_BASE64
+- FIREBASE_API_KEY
+- FIREBASE_PROJECT_ID
+- FIREBASE_OWNER_EMAIL
+
+A flag FIREBASE_LOCAL_SETUP só é ativada na execução local apropriada.
+Não a ativar em alojamento público.
+
+Base64 NÃO é encriptação.
+Nunca publicar .dev.vars, a conta de serviço, chaves ou palavras-passe.
+O colega deve obter acesso autorizado ao Firebase e configurar o seu
+ambiente por um canal privado; não pedir para enviar segredos pelo Git.
+
+A chave Web Firebase não substitui a credencial administrativa.
+Os ficheiros locais e .sites-runtime estão excluídos do Git.
+
+8. COMO EXECUTAR
+
+Ambiente usado: Windows, PowerShell, Node.js 24 e npm.
+Ver package.json para o requisito mínimo de Node.
+
+Desenvolvimento:
+  npm ci
+  npm run dev -- --host 127.0.0.1 --port 3000
+
+Versão compilada:
+  npm run build
+  npm run preview
+
+Endereço:
+  http://localhost:3000
+
+Usar apenas um servidor de cada vez na porta 3000.
+O comando start do template não equivale ao preview local já configurado.
+
+Atenção: preview serve uma cópia da compilação.
+Após alterar código, recompilar e reiniciar preview para ver alterações.
+Para iteração normal, preferir dev.
+
+Ocorreram problemas de hidratação durante trocas de versão.
+A entrada passou a force-dynamic e a cache foi desativada em desenvolvimento.
+Não esconder diferenças em toda a árvore com suppressHydrationWarning.
+
+O Wrangler local terminou ao receber diretamente certos pedidos localhost.
+O servidor de entrada de preview foi acrescentado para normalizar os pedidos.
+Verificar este percurso antes de simplificar a infraestrutura.
+
+9. TESTES E EVIDÊNCIA
+
+Já passaram:
+- TypeScript sem emissão.
+- Compilação completa.
+- 13 testes do gerador e da proteção da API.
+- Firestore real: criar, ler, atualizar, detetar escrita desatualizada.
+- Persistência de eventos/festas e leitura pela API pública.
+- Bloqueio do acesso direto público ao Firestore.
+- Remoção dos dados temporários usados nos testes.
+- Verificação de que o commit remoto coincide com o commit local no push.
+
+Comandos:
+  node node_modules/typescript/bin/tsc --noEmit --incremental false
+  node --test tests/suggestions.test.mjs tests/access.test.mjs
+  node scripts/test-database.mjs
+  npm run build
+
+Os testes de acesso exigem o localhost ativo e configurado.
+O teste de base de dados faz operações reais; usar o projeto autorizado.
+Não executar testes remotos com credenciais de produção por conveniência.
+
+Após ativar Authentication:
+  PowerShell: $env:FIREBASE_INTEGRATION_TESTS = '1'
+  node --test tests/firebase-roles.test.mjs
+
+Esse teste cria utilizadores temporários e verifica login, permissões,
+persistência, conflitos e desativação. Rever a limpeza dos dados antes
+de executar noutro projeto ou alterar as datas de teste.
+
+10. FILA DE TRABALHO PARA O COLEGA
+
+PRIORIDADE 1 — CONCLUIR AUTENTICAÇÃO
+[ ] Confirmar ativação de E-mail/palavra-passe.
+[ ] Criar a conta principal com o dono.
+[ ] Validar login, logout e renovação de sessão.
+[ ] Validar criação de contas pelo principal.
+[ ] Testar conta só de eventos e conta só de assaltos.
+[ ] Testar desativação/reativação e bloqueio no servidor.
+[ ] Confirmar que não é possível criar outro principal pela API pública.
+
+PRIORIDADE 2 — FECHAR O FLUXO DE DADOS
+[ ] Criar eventos diários, grandes e festas pelo site.
+[ ] Guardar e confirmar noutra sessão/dispositivo.
+[ ] Confirmar catálogo automático e autocomplete.
+[ ] Gerar sugestões, rever rascunho e guardar.
+[ ] Confirmar que assaltos não são alterados pelas sugestões.
+[ ] Testar dois administradores a editar em simultâneo.
+[ ] Rever erros, limites de imagem e recuperação após falhas.
+[ ] Testar conflitos entre guardar um rascunho e atualizações de fundo.
+
+PRIORIDADE 3 — QUALIDADE VISUAL E EXPORTAÇÃO
+[ ] Revisão humana de desktop, tablet e telemóvel.
+[ ] Confirmar a aparência real do símbolo e dos efeitos 3D.
+[ ] Verificar contraste, tamanho dos textos, foco e navegação por teclado.
+[ ] Rever memória/GPU e alternativa sem WebGL.
+[ ] Abrir os PNG exportados e confirmar dimensões e legibilidade.
+[ ] Testar nomes longos, imagens, dias vazios e todos os horários ocupados.
+[ ] Manter os modelos e a identidade aprovados pelo dono.
+
+PRIORIDADE 4 — PREPARAR PRODUÇÃO
+[ ] Escolher e configurar o alojamento com o dono.
+[ ] Configurar segredos no ambiente de produção.
+[ ] Garantir HTTPS e cookies corretos.
+[ ] Manter a configuração inicial principal indisponível ao público.
+[ ] Rever dependências, documentação e pipeline de verificações.
+[ ] Publicar e validar o fluxo completo antes de anunciar como concluído.
+
+11. COMO NOS COORDENAMOS
+
+Antes de começar:
+- Fazer git pull e confirmar a branch atual.
+- Registar aqui a tarefa que vai ser assumida.
+- Criar uma branch de trabalho, por exemplo feat/login-permissoes.
+- Evitar que duas pessoas alterem os mesmos ficheiros sem combinar.
+- Não mudar framework, Firebase, identidade ou requisitos sem alinhar.
+
+Durante o trabalho:
+- Fazer commits pequenos, com o objetivo da alteração.
+- Separar código funcional de ajustes puramente visuais quando fizer sentido.
+- Não remover implementações existentes sem compreender o motivo.
+- Não introduzir dados de exemplo na vista pública.
+- Não colocar segredos no código, commits, issues ou neste documento.
+
+Ao entregar:
+- Abrir pull request e indicar o problema resolvido.
+- Registar testes executados e o que ainda não foi verificado.
+- Atualizar este ficheiro com o estado da tarefa.
+- Indicar bloqueios concretos; não marcar como pronto o que não foi testado.
+- Rever conflitos e verificar antes de integrar em main.
+- Antes de push, executar node scripts/check-staged-secrets.mjs
+  depois de preparar o staging com git add.
+
+12. REGISTO DE PASSAGEM
+
+Responsável pelo código:
+  Colega — preencher nome/identificação.
+
+Tarefa em curso:
+  A definir após concluir a ativação do Authentication.
+
+Ficheiros/áreas reservados:
+  Nenhum reservado neste momento.
+
+Última entrega:
+  Base do site, identidade 3D, Firebase, catálogo, sugestões e API de acessos.
+  Conta principal e teste autenticado ainda por confirmar.
+
+Próxima entrega esperada:
+  Login principal e permissões reais validados de ponta a ponta.
+
+Para cada atualização, acrescentar:
+  Data:
+  Responsável:
+  Branch / PR / commit:
+  O que foi alterado:
+  Testes e resultado:
+  Bloqueios:
+  Próximo passo:
+
+====================================================
+IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
+NÃO ADICIONAR PALAVRAS-PASSE, TOKENS OU CHAVES PRIVADAS.
