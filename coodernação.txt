@@ -641,12 +641,13 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
     Testes: build, tsc, 17/17, autenticados 2/2. Reservas libertadas.
     Auditoria concluída. Pendente: revisão visual humana (DONO-4),
     alojamento e publicação, gerir contas pelo painel com o principal.
-  EM CURSO (09/12/2026, branch chore/qualidade, pedido do João):
-    testes das validações do servidor, lint, agenda muda de dia à
-    meia-noite, repor palavra-passe e apagar contas (dono), imagem de
-    pré-visualização de links e, no fim, formatação do código com Prettier.
-    RESERVA TOTAL do código da app até ao PR (a formatação mexe em todos os
-    ficheiros): não editar app/, components/, lib/, tests/, worker/.
+  CONCLUÍDO (09/12/2026, PR #6, à espera de merge): validações num módulo
+    com testes, meia-noite, repor palavra-passe/apagar contas, imagem de
+    pré-visualização de links, Prettier (npm run format) e lint a zero.
+    Testes: build, tsc, lint 0, 24/24, autenticados 2/2, BD 4/4.
+    A RESERVA TOTAL mantém-se até ao merge do PR #6: depois, fazer pull
+    antes de editar (a formatação mexe em quase todos os ficheiros).
+    Novas regras: correr "npm run format" antes de commit; lint deve ficar 0.
     ATENÇÃO: há um assalto de teste na agenda real de 09/12/2026
     ("A MAE DO TIBAS vs O PAI DO TIBAS"); apagar antes de publicar.
 
