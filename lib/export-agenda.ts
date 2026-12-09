@@ -6,7 +6,7 @@ export async function exportAgenda({entries,date,label,tab}:{entries:AgendaEntry
  const canvas=document.createElement("canvas");canvas.width=1920;canvas.height=1080;
  const g=canvas.getContext("2d");if(!g)throw Error("Canvas unavailable.");
  const load=(src:string)=>new Promise<HTMLImageElement>((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src});
- const [brand,symbol]=await Promise.all([load("/malta-brand.png"),load("/malta-symbol.png")]);
+ const [brand,symbol]=await Promise.all([load("/malta-brand.webp"),load("/malta-symbol-512.webp")]);
  const bg="#0b0b10",panel="#15151c",line="#30303c",muted="#9696a8",accent="#ff234f";
  const rect=(x:number,y:number,w:number,h:number,fill:string,r=0)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()};
  const text=(value:string,x:number,y:number,size:number,color="#fff",display=false)=>{g.font=display?"italic 800 "+size+'px "Barlow Condensed", Arial':"500 "+size+'px "DM Sans", Arial';g.fillStyle=color;g.fillText(value,x,y)};

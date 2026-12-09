@@ -29,7 +29,7 @@ nav button:hover:not(:disabled){background:#23212c;color:#fff}
 .admin.selected{color:#ff95b1;border-color:#88354c;background:#331721}
 .account-button{background:#1b1721;border-color:#3b303f;font-size:12px}
 .brand-hero{position:relative;max-width:1440px;margin:12px auto 0;min-height:350px;border:1px solid #42222e;background:#160e16;border-radius:18px;overflow:hidden;isolation:isolate}
-.hero-art{position:absolute;inset:0 0 0 32%;z-index:-3;background:#ff254f url("/malta-brand.png") center/cover}
+.hero-art{position:absolute;inset:0 0 0 32%;z-index:-3;background:#ff254f url("/malta-brand.webp") center/cover}
 .brand-hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(90deg,#140d16 5%,#1c0c18f5 29%,#2b0d1dbb 45%,#4b0d2520 65%,#4b0d2500)}
 .brand-hero:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#120c1470,transparent 60%);pointer-events:none}
 .hero-content{padding:42px 44px 37px;max-width:620px}
@@ -87,7 +87,7 @@ nav button:hover:not(:disabled){background:#23212c;color:#fff}
 .big-card{position:relative;isolation:isolate;display:block;width:100%;min-width:0;aspect-ratio:1.23;background:radial-gradient(ellipse at 70% 0,#39172740,transparent 70%),#17151e;border:1px solid #36303e;border-radius:12px;overflow:hidden;padding:0;text-align:left}
 .big-card:disabled{background:radial-gradient(ellipse at 70% 0,#39172740,transparent 70%),#17151e;color:inherit}
 .big-card:hover:not(:disabled){border-color:#ff5d83;box-shadow:0 0 0 3px #ff5d8310;background:#231523;transform:translateY(-3px)}
-.big-card:before{content:"";position:absolute;inset:35% 12%;background:url("/malta-symbol.png") center/contain no-repeat;opacity:.025;z-index:-3;transform:scale(2)}
+.big-card:before{content:"";position:absolute;inset:35% 12%;background:url("/malta-symbol.webp") center/contain no-repeat;opacity:.025;z-index:-3;transform:scale(2)}
 .event-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .card-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0b0a1000 25%,#0b0a1030 50%,#0b0a10ec 100%)}
 .image-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:11px;padding:50px 14px 20px;color:#9a90a6}
@@ -286,3 +286,10 @@ div.confrontation-slot{align-items:center;justify-content:center;text-align:cent
 @media(max-width:520px){header:has(.account-button) .account-controls{grid-column:1/-1;grid-row:2;max-width:none;justify-content:stretch}header:has(.account-button) .account-controls>button{flex:1}header:has(.account-button) nav{grid-row:3}}
 /* Barra de guardar compacta no telemóvel. */
 @media(max-width:650px){.editor-banner{top:4px;padding:10px 12px;gap:8px}.editor-banner p{display:none}.editor-banner strong{font-size:13px}.editor-save{gap:8px}.editor-save>.primary{padding:9px 12px}}
+
+@media(max-width:900px){.hero-art{background-image:url("/malta-brand-960.webp")}}
+/* Título sempre por cima do 3D; em tablet o logótipo vai mais para a direita e o título encolhe (não se sobrepõem). */
+.hero-content{position:relative;z-index:2;max-width:720px}
+@media(min-width:651px) and (max-width:900px){.hero-content h1{font-size:64px}.hero-three{left:57%}}
+/* "CADA CONFRONTO." cabe em duas linhas como o título do cronograma (o herói não muda de altura entre abas). */
+@media(min-width:901px){.hero-content h1.hero-long{font-size:min(6.7vw,94px)}}
