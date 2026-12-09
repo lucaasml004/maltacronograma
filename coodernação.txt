@@ -605,6 +605,16 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
   Resultado: pendente.
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
+CURRENT HANDOFF (09/12/2026)
+All remaining tasks in this section are assigned to Joao + Claude Code under
+DELEGACAO-TOTAL-JOAO in section 12. This assignment supersedes earlier owner/
+free-task wording below. The owner sends the local .dev.vars file privately
+and grants the required authorized access; never commit secrets. Joao handles
+the Firebase Auth/account setup, end-to-end permissions, agenda/catalog tests,
+polling optimization, conflict recovery, human visual review, final validation
+and publication. If an action requires Firebase project-owner permissions,
+Joao asks the owner to perform that specific action or grant suitable access.
+PR #1 has already been merged into main in commit 4cbe4c6.
 ESTADO MAIS RECENTE
 - O código da aplicação está na main do repositório privado.
 - O registo do João entrou em main no commit 2927ff6.
