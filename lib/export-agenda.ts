@@ -15,7 +15,7 @@ export async function exportAgenda({entries,date,label,tab}:{entries:AgendaEntry
  const hour=(t:string)=>t.endsWith(":00")?t.slice(0,2)+"H":t.replace(":","H");
  rect(0,0,1920,1080,bg);
  g.save();g.beginPath();g.rect(1230,0,690,220);g.clip();g.globalAlpha=.6;g.drawImage(brand,1125,-110,850,478);g.restore();
- const shade=g.createLinearGradient(900,0,1850,0);shade.addColorStop(0,bg);shade.addColorStop(1,"#0b0b1000");rect(900,0,1020,220,"transparent");g.fillStyle=shade;g.fillRect(900,0,1020,220);
+ const shade=g.createLinearGradient(1230,0,1650,0);shade.addColorStop(0,bg);shade.addColorStop(1,"#0b0b1000");g.fillStyle=shade;g.fillRect(1230,0,690,220);
  g.drawImage(symbol,60,45,65,65);text("MALTA",145,87,48,"#fff",true);text("ROLEPLAY / SANTA GROUP",147,110,12,muted);
  text(tab==="schedule"?"CRONOGRAMA DA CIDADE":"CRONOGRAMA DE CONFRONTOS",60,184,52,"#fff",true);
  text(label+"  /  HORA DE PORTUGAL",60,218,17,muted);
