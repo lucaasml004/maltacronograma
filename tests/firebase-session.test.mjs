@@ -18,6 +18,9 @@ test("Firebase sessions: logout, refresh, owner setup locked, disabling an open 
   const login=await post("login",{email,password});assert.equal(login.status,200);const c=jar(login);assert.ok(c.malta_id&&c.malta_refresh);
   assert.equal((await (await me("malta_id="+c.malta_id)).json()).user?.email,email,"id token session works");
 
+  // Repor palavra-passe e apagar contas é só para o principal.
+  for(const action of ["users/password","users/remove"]){const r=await post(action,{uid:u.localId,password:"outra-palavra-passe"},"malta_id="+c.malta_id);assert.equal(r.status,403,action+" is owner-only")}
+
   // Renovação: só com o refresh token o servidor devolve a conta e cookies novos.
   const refreshed=await me("malta_refresh="+c.malta_refresh);const rc=jar(refreshed);
   assert.equal((await refreshed.json()).user?.email,email,"refresh token renews the session");assert.ok(rc.malta_id,"new id token cookie set");

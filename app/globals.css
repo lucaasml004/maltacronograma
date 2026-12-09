@@ -293,3 +293,7 @@ div.confrontation-slot{align-items:center;justify-content:center;text-align:cent
 @media(min-width:651px) and (max-width:900px){.hero-content h1{font-size:64px}.hero-three{left:57%}}
 /* "CADA CONFRONTO." cabe em duas linhas como o título do cronograma (o herói não muda de altura entre abas). */
 @media(min-width:901px){.hero-content h1.hero-long{font-size:min(6.7vw,94px)}}
+/* Gestão de contas: repor palavra-passe e apagar. */
+.user-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.user-actions>button{font-size:12px;padding:8px 12px}
+.reset-password{display:flex;flex-wrap:wrap;align-items:flex-end;gap:8px;margin-top:10px}.reset-password label{flex:1 1 220px}.reset-password .primary{padding:10px 14px}
+.user-actions>button{height:34px;min-height:0;line-height:1}

@@ -70,6 +70,14 @@ async function handle(req:Request){
    await commit([writeDoc("users/"+body.uid,user,prior.version)]);await adminAuth("update",{localId:body.uid,disableUser:body.disabled});return response(req,{user},200,s.tokens);
   }
  }
+ if((action==="users/password"||action==="users/remove")&&method==="POST"){
+  if(!s.user.owner)throw new ApiError(403,"Só o administrador principal pode gerir acessos.");
+  if(typeof body.uid!=="string"||!/^[A-Za-z0-9_-]{1,128}$/.test(body.uid)||body.uid===s.user.uid)throw new ApiError(400,"A conta principal não pode ser alterada aqui.");
+  const prior=await readDoc("users/"+body.uid);if(!prior)throw new ApiError(404,"Conta não encontrada.");
+  if(action==="users/password"){await adminAuth("update",{localId:body.uid,password:passwordValue(body.password)});return response(req,{ok:true},200,s.tokens)}
+  // Primeiro o perfil (sem perfil não há acesso), depois a conta de login.
+  await commit([{delete:docRoot()+"/users/"+body.uid,currentDocument:{updateTime:prior.version}}]);await adminAuth("delete",{localId:body.uid}).catch(()=>{});return response(req,{ok:true},200,s.tokens);
+ }
  if(action==="agenda"&&method==="POST"){
   const date=dateValue(body.date);if(!Array.isArray(body.changes)||body.changes.length>60)throw new ApiError(400,"Pedido de alterações inválido.");
   const seen=new Set<string>();const catalogWrites=new Map<string,any>();const writes=[];
