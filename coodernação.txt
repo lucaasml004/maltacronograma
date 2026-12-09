@@ -635,11 +635,12 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
     17/17, autenticados 2/2. Reservas libertadas.
     PR #4 integrado: verificação de segredos corrigida (ficheiros apagados)
     e passa a detetar chaves AIza.
-  EM CURSO (09/12/2026, branch perf/auditoria-final): resto da auditoria —
-    imagens e fontes otimizadas, npm audit (next), layout a 768 px e altura
-    do herói entre abas. Reservados: public/, app/layout.tsx, app/globals.css,
-    package.json, package-lock.json, components/agenda-client.tsx,
-    lib/export-agenda.ts.
+  CONCLUÍDO (09/12/2026, PR #5, à espera de merge): imagens WebP e fontes
+    WOFF2 (cerca de 2,8 MB -> 0,27 MB), next 16.5.1 + zod 4 (0
+    vulnerabilidades), layout a 768 px e altura do herói igual nas abas.
+    Testes: build, tsc, 17/17, autenticados 2/2. Reservas libertadas.
+    Auditoria concluída. Pendente: revisão visual humana (DONO-4),
+    alojamento e publicação, gerir contas pelo painel com o principal.
     ATENÇÃO: há um assalto de teste na agenda real de 09/12/2026
     ("A MAE DO TIBAS vs O PAI DO TIBAS"); apagar antes de publicar.
 
