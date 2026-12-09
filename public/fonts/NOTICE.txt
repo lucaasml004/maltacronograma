@@ -1,0 +1,2 @@
+DM Sans and Barlow Condensed are distributed under the SIL Open Font License 1.1.
+Sources: https://github.com/google/fonts/tree/main/ofl/dmsans and https://github.com/google/fonts/tree/main/ofl/barlowcondensed

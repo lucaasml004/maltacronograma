@@ -50,3 +50,9 @@ yarn-error.log*
 service-account*.json
 # One-off local GitHub provisioning helper.
 scripts/github-create-repository.mjs
+# One-off implementation helpers.
+scripts/redesign.mjs
+scripts/finalize-design.mjs
+scripts/fix-hydration.mjs
+scripts/add-3d.mjs
+scripts/finalize-3d.mjs

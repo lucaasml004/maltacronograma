@@ -55,3 +55,10 @@ Guardar uma agenda usa um commit atómico com versões dos documentos para detet
 A configuração Sites permanece em .openai/hosting.json. Antes de publicar, definir as mesmas variáveis como segredos no ambiente de alojamento. A configuração inicial de dono nunca está disponível em produção; a conta deve ser configurada no ambiente local antes da publicação.
 
 O estado de ligação a serviços externos deve ser validado na instalação: registar uma aplicação Web e criar o Firestore não inicializa automaticamente o Authentication.
+
+## Pré-visualização compilada
+
+Depois de compilar, executar npm run preview para abrir http://localhost:3000.
+O servidor de entrada aceita apenas endereços de loopback, encaminha os pedidos para o Worker local e mantém a verificação de origem nos pedidos de escrita. As credenciais locais são carregadas numa pasta ignorada pelo Git em .sites-runtime/preview.
+
+O cabeçalho inclui uma cena WebGL com Three.js, carregada após a página. O símbolo da Malta tem geometria extrudida, materiais, luzes e órbitas. A imagem original permanece disponível como alternativa se WebGL não funcionar. A animação respeita a preferência por movimento reduzido e pausa fora da área visível.
