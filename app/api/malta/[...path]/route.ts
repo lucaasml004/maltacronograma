@@ -67,6 +67,8 @@ async function handle(req:Request){
  if(action==="agenda"&&method==="POST"){
   const date=dateValue(body.date);if(!Array.isArray(body.changes)||body.changes.length>60)throw new ApiError(400,"Pedido de alterações inválido.");
   const seen=new Set<string>();const catalogWrites=new Map<string,any>();const writes=[];
+  // Só cria nomes novos: reescrever um existente reativava nomes desativados no catálogo.
+  const known=new Set((await listDocs("catalog")).map((d:any)=>d.value.id));
   for(const change of body.changes){
    const e=change.entry;const validated=change.remove?validateEntry({...e,name:"remover",faction1:"remover",faction2:"remover",location:"remover",radio:"0",image:""},date):validateEntry(e,date);
    if(!(s.user.owner||(validated.kind==="raid"?s.user.raids:s.user.events)))throw new ApiError(403,"A tua conta não tem permissão para alterar esta secção.");
@@ -74,7 +76,7 @@ async function handle(req:Request){
    if(change.version!==null&&typeof change.version!=="string")throw new ApiError(400,"Versão do registo em falta.");
    const path="days/"+date+"/entries/"+id;
    if(change.remove){if(!change.version)throw new ApiError(400,"Não é possível remover um registo sem versão.");writes.push({delete:docRoot()+"/"+path,currentDocument:{updateTime:change.version}})}
-   else {writes.push(writeDoc(path,{...validated,updatedBy:s.user.uid,updatedAt:new Date().toISOString()},change.version));if(validated.kind!=="raid"){const item=await catalogRecord(validated.kind==="party"?"party":big.includes(validated.time)?"large":"event",validated.name);catalogWrites.set(item.id,writeDoc("catalog/"+item.id,item))}}
+   else {writes.push(writeDoc(path,{...validated,updatedBy:s.user.uid,updatedAt:new Date().toISOString()},change.version));if(validated.kind!=="raid"){const item=await catalogRecord(validated.kind==="party"?"party":big.includes(validated.time)?"large":"event",validated.name);if(!known.has(item.id))catalogWrites.set(item.id,writeDoc("catalog/"+item.id,item))}}
   }
   await commit([...writes,...catalogWrites.values()]);const docs=await listDocs("days/"+date+"/entries");return response(req,{entries:docs.map((d:any)=>({...d.value,version:d.version}))},200,s.tokens);
  }
