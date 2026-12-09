@@ -1,5 +1,5 @@
 ﻿import type {AgendaEntry} from "./schedule";
-import {dailyTimes,largeTimes,partyTimes} from "./schedule";
+import {dailyTimes,largeTimes,partyTimes,raidTimes} from "./schedule";
 
 export async function exportAgenda({entries,date,label,tab}:{entries:AgendaEntry[];date:string;label:string;tab:string}){
  await document.fonts.ready;
@@ -26,7 +26,7 @@ export async function exportAgenda({entries,date,label,tab}:{entries:AgendaEntry
   const e=find("event",largeTimes[i]),x=60+i*455,y=300,w=435,h=285;rect(x,y,w,h,panel,12);
   g.save();g.beginPath();g.roundRect(x,y,w,h,12);g.clip();
   if(e?.image){const image=await load(e.image);const scale=Math.max(w/image.width,h/image.height);g.drawImage(image,x+(w-image.width*scale)/2,y+(h-image.height*scale)/2,image.width*scale,image.height*scale)}
-  else{g.globalAlpha=.045;g.drawImage(symbol,x+85,y+10,265,265);g.globalAlpha=1;text("Por anunciar",x+140,y+155,21,muted)}
+  else{g.globalAlpha=.045;g.drawImage(symbol,x+85,y+10,265,265);g.globalAlpha=1;if(!e?.name)text("Por anunciar",x+140,y+155,21,muted)}
   const fade=g.createLinearGradient(0,y+100,0,y+h);fade.addColorStop(0,"#0000");fade.addColorStop(1,"#09090e");g.fillStyle=fade;g.fillRect(x,y,w,h);g.restore();
   rect(x+18,y+18,100,38,accent,7);text(hour(largeTimes[i]),x+34,y+46,27,"#fff",true);
   if(e?.name){g.font='italic 800 34px "Barlow Condensed"';text(fit(e.name.toUpperCase(),w-42),x+21,y+h-25,34,"#fff",true)}
@@ -37,9 +37,8 @@ export async function exportAgenda({entries,date,label,tab}:{entries:AgendaEntry
  }
  }else{
  text("HORÁRIO",78,281,14,muted);text("CONFRONTO 01",240,281,14,muted);text("CONFRONTO 02",1065,281,14,muted);
- const times=Array.from({length:13},(_,i)=>{const m=1050+i*30;return String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")});
- times.forEach((time,i)=>{const y=301+i*51;rect(60,y,135,44,"#26111c",8);text(time,82,y+32,29,"#ff6384",true);
-  for(let lane=0;lane<2;lane++){const x=215+lane*825,w=800,e=find("raid",time,lane);rect(x,y,w,44,panel,8);if(e){g.font='italic 800 25px "Barlow Condensed"';text(fit(e.faction1.toUpperCase()+"   VS   "+e.faction2.toUpperCase(),750),x+22,y+24,25,"#fff",true);text((e.location+"   /   RÁDIO "+e.radio).toUpperCase(),x+22,y+39,11,muted)}else{text("Horário livre",x+w/2-53,y+29,16,"#77778c")}}
+  raidTimes.forEach((time,i)=>{const y=301+i*51;rect(60,y,135,44,"#26111c",8);text(time,82,y+32,29,"#ff6384",true);
+  for(let lane=0;lane<2;lane++){const x=215+lane*825,w=800,e=find("raid",time,lane);rect(x,y,w,44,panel,8);if(e){g.font='italic 800 24px "Barlow Condensed"';const f1=fit(e.faction1.toUpperCase(),330),vs="  VS  ",f2=fit(e.faction2.toUpperCase(),330);text(f1,x+22,y+22,24,"#fff",true);const w1=g.measureText(f1).width;text(vs,x+22+w1,y+22,24,accent,true);text(f2,x+22+w1+g.measureText(vs).width,y+22,24,"#fff",true);g.font='500 13px "DM Sans"';text(fit((e.location+"   /   RÁDIO "+e.radio).toUpperCase(),750),x+22,y+39,13,"#b9aec6")}else{text("Horário livre",x+w/2-53,y+29,16,"#77778c")}}
  });
  }
  rect(60,1017,1800,1,line);g.drawImage(symbol,60,1031,24,24);text("MALTA ROLEPLAY / SANTA GROUP",96,1049,13,muted);text(date+"  ·  EUROPE/LISBON",1560,1049,13,muted);

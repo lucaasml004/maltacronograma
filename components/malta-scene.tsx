@@ -15,7 +15,7 @@ export default function MaltaScene(){
     const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"high-performance"});
     renderer.setPixelRatio(Math.min(window.devicePixelRatio,compact?1.25:1.75));
     renderer.setClearColor(0x000000,0);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
-    renderer.shadowMap.enabled=!compact;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled=!compact;renderer.shadowMap.type=THREE.PCFShadowMap;
     renderer.domElement.setAttribute("aria-hidden","true");host.appendChild(renderer.domElement);
     const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x170713,.025);
     const camera=new THREE.PerspectiveCamera(38,1,.1,80);camera.position.set(0,1.05,11.8);camera.lookAt(0,0,0);
