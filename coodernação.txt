@@ -437,7 +437,7 @@ Tarefa em curso:
   Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
 
 Ficheiros/áreas reservados:
-  Nenhum reservado neste momento.
+  coodernação.txt — Codex desta conversa: registo na secção 12 e checklist final na secção 13.
 
 Última entrega:
   Base do site, identidade 3D, Firebase, catálogo, sugestões e API de acessos.
@@ -516,6 +516,18 @@ TAREFAS LIVRES PROPOSTAS AO DONO / CODEX DO DONO (pedido do João)
   DONO-4 — Revisão visual humana
     Rever no telemóvel e no computador a vista pública, a área de edição e
     os PNG exportados; registar aqui o que quer mudar.
+
+REGISTO DE TAREFA — PASSAGEM FINAL
+  Identificador: PASSAGEM-FINAL-CODEX
+  Data: 09/12/2026
+  Responsável: Codex desta conversa.
+  Estado: EM CURSO.
+  Objetivo: reunir todas as pendências e preparar uma passagem final.
+  Branch: main, apenas documentação.
+  Ficheiros/áreas: coodernação.txt, registo na secção 12 e checklist 13.
+  Limites: não assumir código, tarefas ou ficheiros do colega.
+  Próximo passo: publicar este registo antes de redigir a checklist.
+
 
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
