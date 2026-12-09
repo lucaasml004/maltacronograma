@@ -26,7 +26,7 @@ async function handle(req:Request){
  const action=new URL(req.url).pathname.split("/api/malta/")[1];const method=req.method;
  if(method!=="GET")sameOrigin(req);
  if(method==="GET"&&action==="agenda"){const date=dateValue(new URL(req.url).searchParams.get("date"));const docs=await listDocs("days/"+date+"/entries");return response(req,{entries:docs.map((d:any)=>({...d.value,version:d.version}))})}
- if(method==="GET"&&action==="me"){try{const s=await session(req);return response(req,{user:s.user,setup:false},200,s.tokens)}catch(e){if(e instanceof ApiError&&e.status===401)return response(req,{user:null,setup:await setupAvailable(req)});throw e}}
+ if(method==="GET"&&action==="me"){try{const s=await session(req);return response(req,{user:s.user,setup:false},200,s.tokens)}catch(e){if(e instanceof ApiError&&e.status===401)return response(req,{user:null,setup:await setupAvailable(req),setupEmail:localSetup(req)?setting("FIREBASE_OWNER_EMAIL"):""});throw e}}
  const length=Number(req.headers.get("content-length")||0);if(length>5000000)throw new ApiError(413,"As imagens excedem o limite deste pedido.");
  if(method==="POST"&&action==="logout")return response(req,{ok:true},200,null);
  const body=method==="GET"?{}:await req.json() as any;

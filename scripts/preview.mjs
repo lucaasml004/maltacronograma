@@ -9,9 +9,13 @@ const buildDir=path.join(root,"dist/server"),source=path.join(buildDir,"wrangler
 if(!fs.existsSync(source))throw Error("Build the site before previewing.");
 const state=path.join(root,".sites-runtime/preview");
 fs.mkdirSync(state,{recursive:true});
+const release=fs.mkdtempSync(path.join(state,"release-"));
+fs.cpSync(buildDir,path.join(release,"server"),{recursive:true});
+fs.cpSync(path.join(root,"dist/client"),path.join(release,"client"),{recursive:true});
 const config=JSON.parse(fs.readFileSync(source,"utf8"));
-config.main=path.resolve(buildDir,config.main);
-if(config.assets?.directory)config.assets.directory=path.resolve(buildDir,config.assets.directory);
+config.main=path.resolve(release,"server",path.relative(buildDir,path.resolve(buildDir,config.main)));
+config.vars={...config.vars,FIREBASE_LOCAL_SETUP:"true"};
+if(config.assets?.directory)config.assets.directory=path.resolve(release,"server",path.relative(buildDir,path.resolve(buildDir,config.assets.directory)));
 const target=path.join(state,"wrangler.json");fs.writeFileSync(target,JSON.stringify(config,null,2));
 const secrets=path.join(root,".dev.vars");
 if(fs.existsSync(secrets))fs.copyFileSync(secrets,path.join(state,".dev.vars"));

@@ -22,7 +22,7 @@ Requer Node.js 24 e npm.
 5. Executar npm run dev -- --host 127.0.0.1 --port 3000.
 6. No localhost, escolher Configurar conta principal e definir a palavra-passe.
 
-A configuração inicial só funciona em desenvolvimento, com host localhost/127.0.0.1, e fica bloqueada depois de criar a conta principal. O e-mail deve coincidir com FIREBASE_OWNER_EMAIL.
+A configuração inicial só funciona em desenvolvimento ou na pré-visualização local com a flag privada FIREBASE_LOCAL_SETUP, com host localhost/127.0.0.1, e fica bloqueada depois de criar a conta principal. O e-mail deve coincidir com FIREBASE_OWNER_EMAIL.
 
 ## Firebase e segurança
 
@@ -62,3 +62,5 @@ Depois de compilar, executar npm run preview para abrir http://localhost:3000.
 O servidor de entrada aceita apenas endereços de loopback, encaminha os pedidos para o Worker local e mantém a verificação de origem nos pedidos de escrita. As credenciais locais são carregadas numa pasta ignorada pelo Git em .sites-runtime/preview.
 
 O cabeçalho inclui uma cena WebGL com Three.js, carregada após a página. O símbolo da Malta tem geometria extrudida, materiais, luzes e órbitas. A imagem original permanece disponível como alternativa se WebGL não funcionar. A animação respeita a preferência por movimento reduzido e pausa fora da área visível.
+
+O comando node scripts/test-database.mjs valida criação, leitura, atualização, conflitos e acesso público usando registos temporários, removidos no final. O Firebase Authentication tem de estar inicializado antes de criar a conta principal.

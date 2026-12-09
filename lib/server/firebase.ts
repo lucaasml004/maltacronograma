@@ -26,7 +26,7 @@ export async function google(url:string,method="GET",body?:unknown,optional=fals
  const data=await r.json() as any;
  if(optional&&r.status===404)return null;
  if(!r.ok){
-  if([409,412].includes(r.status)||["ABORTED","FAILED_PRECONDITION","ALREADY_EXISTS"].includes(data.error?.status))throw new ApiError(409,"A agenda foi alterada por outra pessoa. Recarrega os dados antes de guardar.");
+  if((r.status===400&&/stored version.*required base version/i.test(data.error?.message||""))||[409,412].includes(r.status)||["ABORTED","FAILED_PRECONDITION","ALREADY_EXISTS"].includes(data.error?.status))throw new ApiError(409,"A agenda foi alterada por outra pessoa. Recarrega os dados antes de guardar.");
   if(data.error?.message?.includes("EMAIL_EXISTS"))throw new ApiError(409,"Já existe uma conta com este e-mail.");
   if(data.error?.message?.includes("CONFIGURATION_NOT_FOUND"))throw new ApiError(503,"Ativa o Firebase Authentication e o método E-mail/palavra-passe no Firebase Console.");
   throw new ApiError(503,"O Firebase não permitiu esta operação. Verifica a configuração do serviço.");
@@ -47,7 +47,7 @@ export async function profileFor(uid:string):Promise<Profile>{
  return {...p.value,uid,owner:owner?.value.uid===uid};
 }
 export function sameOrigin(req:Request){const origin=req.headers.get("origin");if(!origin||origin!==new URL(req.url).origin)throw new ApiError(403,"Origem do pedido inválida.")}
-export function localSetup(req:Request){return import.meta.env.DEV&&["localhost","127.0.0.1"].includes(new URL(req.url).hostname)&&!!setting("FIREBASE_OWNER_EMAIL")}
+export function localSetup(req:Request){return (import.meta.env.DEV||setting("FIREBASE_LOCAL_SETUP")==="true")&&["localhost","127.0.0.1"].includes(new URL(req.url).hostname)&&!!setting("FIREBASE_OWNER_EMAIL")}
 export async function setupAvailable(req:Request){return localSetup(req)&&!(await readDoc("system/owner"))}
 export type Session={user:Profile;tokens?:{idToken:string;refreshToken:string}};
 export async function session(req:Request):Promise<Session>{

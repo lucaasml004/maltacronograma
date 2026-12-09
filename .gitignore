@@ -56,3 +56,5 @@ scripts/finalize-design.mjs
 scripts/fix-hydration.mjs
 scripts/add-3d.mjs
 scripts/finalize-3d.mjs
+scripts/configure-owner.mjs
+scripts/finalize-firebase.mjs
