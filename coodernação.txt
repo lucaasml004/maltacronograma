@@ -633,8 +633,13 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
     21 dependências do template (CSS 126 KB -> 37 KB); mantida a
     infraestrutura de conectores (Worker/alojamento). Testes: build, tsc,
     17/17, autenticados 2/2. Reservas libertadas.
-    PR #4 aberto: verificação de segredos corrigida (ficheiros apagados)
+    PR #4 integrado: verificação de segredos corrigida (ficheiros apagados)
     e passa a detetar chaves AIza.
+  EM CURSO (09/12/2026, branch perf/auditoria-final): resto da auditoria —
+    imagens e fontes otimizadas, npm audit (next), layout a 768 px e altura
+    do herói entre abas. Reservados: public/, app/layout.tsx, app/globals.css,
+    package.json, package-lock.json, components/agenda-client.tsx,
+    lib/export-agenda.ts.
     ATENÇÃO: há um assalto de teste na agenda real de 09/12/2026
     ("A MAE DO TIBAS vs O PAI DO TIBAS"); apagar antes de publicar.
 
