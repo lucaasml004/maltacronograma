@@ -380,28 +380,53 @@ PRIORIDADE 4 — PREPARAR PRODUÇÃO
 
 11. COMO NOS COORDENAMOS
 
-Antes de começar:
-- Fazer git pull e confirmar a branch atual.
-- Registar aqui a tarefa que vai ser assumida.
-- Criar uma branch de trabalho, por exemplo feat/login-permissoes.
-- Evitar que duas pessoas alterem os mesmos ficheiros sem combinar.
+REGRA OBRIGATÓRIA — APLICÁVEL A TODAS AS TAREFAS
+
+1. PULL ANTES DE COMEÇAR
+- Verificar a branch e o estado local e fazer git pull.
+- Ler este documento atualizado, especialmente as reservas da secção 12.
+- Se houver alterações locais ou conflitos, preservá-los e resolver a
+  sincronização antes de assumir uma tarefa.
+
+2. RESERVAR E FAZER PUSH LOGO
+- Antes de implementar, registar a tarefa na secção 12.
+- Identificar responsável, estado, objetivo, branch e ficheiros/áreas
+  reservados, com âmbito concreto.
+- Fazer commit e push desse registo imediatamente.
+- Só começar a implementação depois de o push da reserva ter sucesso.
+- O registo tem de estar visível na main partilhada para os dois
+  colaboradores; um registo apenas local ou numa branch isolada não basta.
+
+3. RESPEITAR O TRABALHO DOS OUTROS
+- Não assumir uma tarefa que já esteja registada por outra pessoa.
+- Não alterar ficheiros ou áreas já reservados por outra pessoa.
+- Se houver sobreposição, combinar a divisão ou aguardar libertação.
+- Preservar os registos dos outros e libertar apenas as próprias reservas.
 - Não mudar framework, Firebase, identidade ou requisitos sem alinhar.
 
-Durante o trabalho:
-- Fazer commits pequenos, com o objetivo da alteração.
-- Separar código funcional de ajustes puramente visuais quando fizer sentido.
+4. IMPLEMENTAR E VALIDAR
+- Criar uma branch de trabalho para código, por exemplo feat/login-permissoes.
+- Fazer commits pequenos, indicando o objetivo e o resultado.
+- Separar código funcional de ajustes visuais quando fizer sentido.
 - Não remover implementações existentes sem compreender o motivo.
 - Não introduzir dados de exemplo na vista pública.
 - Não colocar segredos no código, commits, issues ou neste documento.
 
-Ao entregar:
-- Abrir pull request e indicar o problema resolvido.
-- Registar testes executados e o que ainda não foi verificado.
-- Atualizar este ficheiro com o estado da tarefa.
-- Indicar bloqueios concretos; não marcar como pronto o que não foi testado.
-- Rever conflitos e verificar antes de integrar em main.
-- Antes de push, executar node scripts/check-staged-secrets.mjs
-  depois de preparar o staging com git add.
+5. PUSH AO TERMINAR
+- Atualizar a secção 12 com estado, alterações, testes, limitações,
+  bloqueios e próximo passo.
+- Ao concluir, libertar as próprias reservas; não apagar reservas alheias.
+- Fazer commit e push das alterações e do registo final.
+- Se o código estiver numa branch, fazer push dessa branch e abrir PR;
+  manter também o estado da tarefa atualizado na coordenação da main.
+- Rever conflitos e verificar antes de integrar código em main.
+- Antes de cada push, preparar o staging e executar:
+    node scripts/check-staged-secrets.mjs
+- Confirmar o sucesso do push antes de comunicar que a entrega está no GitHub.
+
+Se pull, registo ou push falhar, comunicar o bloqueio e não começar uma
+nova implementação sem a reserva publicada. Não tratar silêncio, passagem
+do tempo ou uma reserva antiga como autorização para ocupar trabalho alheio.
 
 12. REGISTO DE PASSAGEM
 
@@ -412,7 +437,7 @@ Tarefa em curso:
   Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
 
 Ficheiros/áreas reservados:
-  coodernação.txt — Codex desta conversa: apenas protocolo da secção 11 e registo desta tarefa.
+  Nenhum reservado neste momento.
 
 Última entrega:
   Base do site, identidade 3D, Firebase, catálogo, sugestões e API de acessos.
@@ -434,12 +459,19 @@ REGISTO DE TAREFA — CODEX DESTA CONVERSA
   Identificador: COORD-CODEX-PULL-PUSH
   Data: 09/12/2026
   Responsável: Codex desta conversa.
-  Estado: EM CURSO.
+  Estado: CONCLUÍDA.
   Tarefa: formalizar a regra obrigatória de pull, registo e push.
-  Ficheiros reservados: coodernação.txt, secção 11 e este registo da secção 12.
-  Escopo: apenas coordenação; não assumir as entregas 1, 2 e 3 do colega.
-  Verificação inicial: pull --ff-only efetuado; main atualizada; árvore limpa.
-  Próximo passo: fazer push deste registo antes de alterar o protocolo.
+  Ficheiros alterados: coodernação.txt, secções 11 e 12.
+  Reserva inicial: commit 6632b6e enviado antes da alteração do protocolo.
+  Escopo: apenas coordenação; entregas 1, 2 e 3 mantidas com o colega.
+  Resultado: fluxo obrigatório documentado, incluindo respeito de reservas
+    alheias, push imediato da reserva e push no fim.
+  Validação: revisão documental e verificação de segredos no staging.
+    Nenhum código da aplicação foi alterado; não foi necessário executar
+    testes funcionais para esta alteração de documentação.
+  Reservas desta tarefa: libertadas.
+  Próximo passo: aguardar uma tarefa livre atribuída pelo dono.
+    Não assumir tarefas ou ficheiros registados por outra pessoa.
 
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
