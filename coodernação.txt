@@ -603,6 +603,10 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
   Regra: executar por ordem, atualizar este registo e a secção 13, validar,
     libertar as reservas só ao concluir e fazer push conforme a secção 11.
   Resultado: pendente.
+  EM CURSO (09/12/2026, branch feat/auditoria): correções da auditoria
+    geral (segurança, acessibilidade, layout, exportação) e DONO-2/DONO-3,
+    tudo o que não depende do Firebase real.
+
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
 CURRENT HANDOFF (09/12/2026)
