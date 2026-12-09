@@ -1,81 +1,864 @@
 ﻿"use client";
-import {useCallback,useEffect,useRef,useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
+import Link from "next/link";
 import MaltaScene from "./malta-scene";
 import Modal from "./modal";
 import {exportAgenda} from "../lib/export-agenda";
 import CatalogPanel from "../components/catalog-panel";
-import {type CatalogItem,rebaseDraft,largeTimes as big,dailyTimes as eventSlots,partyTimes as parties,raidTimes as raids} from "../lib/schedule";
-import AccessPanel,{api,type AccessUser} from "../components/access-panel";
-import {Download,Shield,X,Check,CalendarDays,PartyPopper,ImagePlus,Clock3,Radio,MapPin,Sparkles,RefreshCw} from "lucide-react";
-type Entry={id:string;date:string;kind:string;time:string;name:string;faction1:string;faction2:string;location:string;radio:string;lane?:number;image?:string;version?:string};
-const today=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/Lisbon",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-const blank=(date:string,kind:string,time:string,lane=0):Entry=>({id:crypto.randomUUID(),date,kind,time,name:"",faction1:"",faction2:"",location:"",radio:"",lane,image:""});
-const hours=(t:string)=>t.endsWith(":00")?t.slice(0,2)+"H":t.replace(":","H");
-const longDate=(d:string)=>d?new Intl.DateTimeFormat("pt-PT",{day:"numeric",month:"long",year:"numeric",timeZone:"Europe/Lisbon"}).format(new Date(d+"T12:00:00Z")):"";
-const entryKey=(e:Entry)=>e.kind+"_"+e.time+"_"+(e.lane||0);
-const LOAD_ERROR="Não foi possível carregar a agenda. A tentar de novo…";
+import {
+  type CatalogItem,
+  rebaseDraft,
+  largeTimes as big,
+  dailyTimes as eventSlots,
+  partyTimes as parties,
+  raidTimes as raids,
+} from "../lib/schedule";
+import AccessPanel, {api, type AccessUser} from "../components/access-panel";
+import {
+  Download,
+  Shield,
+  X,
+  Check,
+  CalendarDays,
+  PartyPopper,
+  ImagePlus,
+  Clock3,
+  Radio,
+  MapPin,
+  Sparkles,
+  RefreshCw,
+} from "lucide-react";
+type Entry = {
+  id: string;
+  date: string;
+  kind: string;
+  time: string;
+  name: string;
+  faction1: string;
+  faction2: string;
+  location: string;
+  radio: string;
+  lane?: number;
+  image?: string;
+  version?: string;
+};
+const today = () =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Lisbon",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+const blank = (date: string, kind: string, time: string, lane = 0): Entry => ({
+  id: crypto.randomUUID(),
+  date,
+  kind,
+  time,
+  name: "",
+  faction1: "",
+  faction2: "",
+  location: "",
+  radio: "",
+  lane,
+  image: "",
+});
+const hours = (t: string) => (t.endsWith(":00") ? t.slice(0, 2) + "H" : t.replace(":", "H"));
+const longDate = (d: string) =>
+  d
+    ? new Intl.DateTimeFormat("pt-PT", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Lisbon",
+      }).format(new Date(d + "T12:00:00Z"))
+    : "";
+const entryKey = (e: Entry) => e.kind + "_" + e.time + "_" + (e.lane || 0);
+const LOAD_ERROR = "Não foi possível carregar a agenda. A tentar de novo…";
 // Na vista pública é texto (leitores de ecrã leem o conteúdo); só quem pode editar recebe um botão.
-function Cell({editable,className,label,onClick,children,...rest}:{editable:boolean;className:string;label?:string;onClick:()=>void;children:React.ReactNode}&Omit<React.HTMLAttributes<HTMLElement>,"onClick">){
- return editable?<button type="button" className={className} aria-label={label} onClick={onClick} {...rest}>{children}</button>:<div className={className} {...rest}>{children}</div>;
+function Cell({
+  editable,
+  className,
+  label,
+  onClick,
+  children,
+  ...rest
+}: {
+  editable: boolean;
+  className: string;
+  label?: string;
+  onClick: () => void;
+  children: React.ReactNode;
+} & Omit<React.HTMLAttributes<HTMLElement>, "onClick">) {
+  return editable ? (
+    <button type="button" className={className} aria-label={label} onClick={onClick} {...rest}>
+      {children}
+    </button>
+  ) : (
+    <div className={className} {...rest}>
+      {children}
+    </div>
+  );
 }
-export default function AgendaClient(){
- const [date,setDate]=useState("");const [entries,setEntries]=useState<Entry[]>([]);const [admin,setAdmin]=useState(false);const [edit,setEdit]=useState<Entry|null>(null);const [message,setMessage]=useState("");const [loaded,setLoaded]=useState(false);const [tab,setTab]=useState("schedule");const [busy,setBusy]=useState(false);const [savedSnapshot,setSavedSnapshot]=useState("[]");
- const [user,setUser]=useState<AccessUser|null>(null),[saving,setSaving]=useState(false),[conflict,setConflict]=useState(false),[editError,setEditError]=useState("");
- const [catalog,setCatalog]=useState<CatalogItem[]>([]);
- const version=useRef("");
- const onUser=useCallback((u:AccessUser|null)=>{setUser(u);if(!u){setAdmin(false);setEdit(null)}},[]);
- const dirty=JSON.stringify(entries)!==savedSnapshot;
- const canEdit=(kind:string)=>!!user&&(!!user.owner||(kind==="raid"?user.raids:user.events));
- const editable=(kind:string)=>admin&&loaded&&!saving&&canEdit(kind);
- useEffect(()=>{setDate(today())},[]);
- useEffect(()=>{if(user&&(user.owner||user.events))api("catalog").then(d=>setCatalog(d.items)).catch(e=>setMessage(e.message));else setCatalog([])},[user]);
- // Atualização em direto: só descarrega o dia quando mudou (since) e pára com o separador escondido.
- useEffect(()=>{if(!date||dirty)return;let stopped=false;
-  const load=async()=>{if(document.hidden)return;try{const d=await api("agenda?date="+date+(version.current?"&since="+encodeURIComponent(version.current):""));if(stopped)return;version.current=d.version;if(!d.unchanged){setEntries(d.entries);setSavedSnapshot(JSON.stringify(d.entries))}setLoaded(true);setMessage(m=>m===LOAD_ERROR?"":m)}catch{if(!stopped)setMessage(LOAD_ERROR)}};
-  void load();const timer=setInterval(load,30000);const visible=()=>{if(!document.hidden)void load()};document.addEventListener("visibilitychange",visible);
-  return()=>{stopped=true;clearInterval(timer);document.removeEventListener("visibilitychange",visible)}},[date,dirty]);
- useEffect(()=>{if(!dirty)return;const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""};window.addEventListener("beforeunload",warn);return()=>window.removeEventListener("beforeunload",warn)},[dirty]);
- const visibleEntries:Entry[]=admin?entries:JSON.parse(savedSnapshot);
- const day=visibleEntries.filter(e=>e.date===date);
- const tabEntries=day.filter(e=>tab==="raids"?e.kind==="raid":e.kind!=="raid");
- const tilt=(event:React.PointerEvent<HTMLElement>)=>{if(window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches)return;const el=event.currentTarget,rect=el.getBoundingClientRect();const x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5;el.style.setProperty("--tilt-x",(-y*7)+"deg");el.style.setProperty("--tilt-y",(x*9)+"deg");el.style.setProperty("--shine-x",((x+.5)*100)+"%");el.style.setProperty("--shine-y",((y+.5)*100)+"%")};
- const untilt=(event:React.PointerEvent<HTMLElement>)=>{event.currentTarget.style.setProperty("--tilt-x","0deg");event.currentTarget.style.setProperty("--tilt-y","0deg")};
- const saveAll=async()=>{setSaving(true);setConflict(false);try{const previous:Entry[]=JSON.parse(savedSnapshot);const changes:any[]=[];for(const e of entries){const old=previous.find(x=>entryKey(x)===entryKey(e));if(JSON.stringify(old)!==JSON.stringify(e))changes.push({entry:e,version:old?.version||null})}for(const e of previous){if(!entries.some(x=>entryKey(x)===entryKey(e)))changes.push({entry:e,version:e.version,remove:true})}if(!changes.length)return;
-  const d=await api("agenda",{date,changes});version.current=d.version;setEntries(d.entries);setSavedSnapshot(JSON.stringify(d.entries));setMessage("Alterações guardadas e visíveis na agenda pública.");
-  if(user&&(user.owner||user.events))api("catalog").then(c=>setCatalog(c.items)).catch(()=>{})}
-  catch(e){const err=e as Error&{status?:number};if(err.status===409)setConflict(true);setMessage(err.message)}finally{setSaving(false)}};
- // Conflito: carrega a versão atual e reaplica o rascunho por cima, sem pisar horários que outra pessoa mudou.
- const rebase=async()=>{setSaving(true);try{const d=await api("agenda?date="+date);const base:Entry[]=JSON.parse(savedSnapshot),fresh:Entry[]=d.entries;
-  const {entries:result,clashes:hit}=rebaseDraft(base,entries,fresh);const clashes=hit.map(e=>hours(e.time)+(e.kind==="raid"?" (vaga "+((e.lane||0)+1)+")":""));
-  version.current=d.version;setSavedSnapshot(JSON.stringify(fresh));setEntries(result);setConflict(false);
-  setMessage(clashes.length?"Agenda atualizada. Ficou a versão da outra pessoa em "+clashes.join(", ")+"; revê esses horários. O resto do teu rascunho foi mantido.":"Agenda atualizada e o teu rascunho foi mantido. Revê e clica em Guardar alterações.")}
-  catch(e){setMessage((e as Error).message)}finally{setSaving(false)}};
- const find=(kind:string,time:string,lane=0)=>day.find(e=>e.kind===kind&&e.time===time&&(e.lane||0)===lane);
- const label=date?new Intl.DateTimeFormat("pt-PT",{day:"2-digit",month:"2-digit",timeZone:"Europe/Lisbon"}).format(new Date(date+"T12:00:00Z")):"";
- const open=(kind:string,time:string,lane=0)=>{if(editable(kind)){setEditError("");setEdit(find(kind,time,lane)||blank(date,kind,time,lane))}};
- const save=(e:React.FormEvent)=>{e.preventDefault();if(!edit||!canEdit(edit.kind))return;setEntries(old=>[...old.filter(x=>x.id!==edit.id&&!(x.date===edit.date&&x.kind===edit.kind&&x.time===edit.time&&(x.lane||0)===(edit.lane||0))),edit]);setEdit(null);setMessage("Alteração preparada. Clica em Guardar alterações para concluir.")};
- async function upload(file?:File){if(!file||!edit)return;setEditError("");if(!["image/jpeg","image/png","image/webp"].includes(file.type)){setEditError("Escolhe uma imagem PNG, JPG ou WebP.");return}
- try{const img=await createImageBitmap(file);const c=document.createElement("canvas");const ratio=Math.min(1,1400/img.width,1000/img.height);c.width=Math.round(img.width*ratio);c.height=Math.round(img.height*ratio);const g=c.getContext("2d");if(g){g.fillStyle="#17151e";g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height)}img.close();let quality=.88;let image=c.toDataURL("image/jpeg",quality);while(image.length>650000&&quality>.35){quality-=.1;image=c.toDataURL("image/jpeg",quality)}if(image.length>650000){setEditError("A imagem é demasiado grande. Escolhe uma imagem mais pequena.");return}setEdit({...edit,image})}catch{setEditError("Não foi possível abrir a imagem.")}}
- async function exportImage(){setBusy(true);try{await exportAgenda({entries:day,date,label,tab})}catch{setMessage("Não foi possível exportar a imagem. Tenta novamente.")}finally{setBusy(false)}}
- const pending=!loaded&&<span className="loading-text">A carregar…</span>;
- const isNew=!!edit&&!entries.some(e=>e.id===edit.id);
- return <main className={"poster-app "+(admin?"editing":"public-view")}>
- <header><a className="wordmark" href="/" aria-label="Malta Roleplay, início"><img src="/malta-symbol.webp" width="128" height="128" alt=""/><span className="brand-type">MALTA<small>ROLEPLAY</small></span></a><nav aria-label="Secções">{([["schedule","Cronograma",<CalendarDays key="i" size={17}/>],["raids","Assaltos",<Shield key="i" size={17}/>]] as const).map(([id,name,icon])=><button key={id} className={tab===id?"tab-active":""} aria-current={tab===id?"page":undefined} onClick={()=>setTab(id)}>{icon}{name}</button>)}</nav><AccessPanel user={user} onUser={onUser} editing={admin} onEditing={setAdmin} dirty={dirty}/></header>
- <section className="brand-hero" aria-label="Malta Roleplay"><div className="hero-art" aria-hidden="true"/><MaltaScene/><div className="hero-content"><span className="eyebrow">MALTA ROLEPLAY <b>/</b> SANTA GROUP</span><h1 className={tab==="raids"?"hero-long":undefined}>{tab==="schedule"?<>A cidade<br/><em>não para.</em></>:<>Cada confronto.<br/><em>A sua hora.</em></>}</h1><p>{tab==="schedule"?"Eventos, festas e novas histórias. Toda a programação da tua cidade, num só lugar.":"Os encontros estão marcados. Consulta as facções, os locais e os rádios de cada confronto."}</p><div className="hero-meta"><Clock3 size={15}/><span>Hora de Portugal</span><span className="hero-divider"/><span>A tua próxima história começa aqui.</span></div></div><div className="hero-stamp"><img src="/malta-symbol.webp" width="128" height="128" alt=""/><span>FEITO PARA<br/><strong>A NOSSA MALTA.</strong></span></div></section>
+export default function AgendaClient() {
+  const [date, setDate] = useState("");
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [admin, setAdmin] = useState(false);
+  const [edit, setEdit] = useState<Entry | null>(null);
+  const [message, setMessage] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [tab, setTab] = useState("schedule");
+  const [busy, setBusy] = useState(false);
+  const [savedSnapshot, setSavedSnapshot] = useState("[]");
+  const [user, setUser] = useState<AccessUser | null>(null),
+    [saving, setSaving] = useState(false),
+    [conflict, setConflict] = useState(false),
+    [editError, setEditError] = useState("");
+  const [catalog, setCatalog] = useState<CatalogItem[]>([]);
+  const version = useRef(""),
+    lastToday = useRef("");
+  const onUser = useCallback((u: AccessUser | null) => {
+    setUser(u);
+    if (!u) {
+      setAdmin(false);
+      setEdit(null);
+    }
+  }, []);
+  const dirty = JSON.stringify(entries) !== savedSnapshot;
+  const canEdit = (kind: string) => !!user && (!!user.owner || (kind === "raid" ? user.raids : user.events));
+  const editable = (kind: string) => admin && loaded && !saving && canEdit(kind);
+  useEffect(() => {
+    lastToday.current = today();
+    setDate(lastToday.current);
+  }, []);
+  // À meia-noite (hora de Portugal) quem estava a ver "hoje" passa para o novo dia; quem escolheu outra data fica onde está.
+  useEffect(() => {
+    if (!date || dirty) return;
+    const t = setInterval(() => {
+      const now = today();
+      if (now !== lastToday.current && date === lastToday.current) {
+        version.current = "";
+        setLoaded(false);
+        setDate(now);
+      }
+      lastToday.current = now;
+    }, 60000);
+    return () => clearInterval(t);
+  }, [date, dirty]);
+  // O catálogo só é carregado (e só aparece) para quem gere eventos.
+  const canCatalog = !!user && (!!user.owner || user.events);
+  useEffect(() => {
+    if (!canCatalog) return;
+    api("catalog")
+      .then((d) => setCatalog(d.items))
+      .catch((e) => setMessage(e.message));
+  }, [canCatalog]);
+  // Atualização em direto: só descarrega o dia quando mudou (since) e pára com o separador escondido.
+  useEffect(() => {
+    if (!date || dirty) return;
+    let stopped = false;
+    const load = async () => {
+      if (document.hidden) return;
+      try {
+        const d = await api(
+          "agenda?date=" + date + (version.current ? "&since=" + encodeURIComponent(version.current) : ""),
+        );
+        if (stopped) return;
+        version.current = d.version;
+        if (!d.unchanged) {
+          setEntries(d.entries);
+          setSavedSnapshot(JSON.stringify(d.entries));
+        }
+        setLoaded(true);
+        setMessage((m) => (m === LOAD_ERROR ? "" : m));
+      } catch {
+        if (!stopped) setMessage(LOAD_ERROR);
+      }
+    };
+    void load();
+    const timer = setInterval(load, 30000);
+    const visible = () => {
+      if (!document.hidden) void load();
+    };
+    document.addEventListener("visibilitychange", visible);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", visible);
+    };
+  }, [date, dirty]);
+  useEffect(() => {
+    if (!dirty) return;
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  const visibleEntries: Entry[] = admin ? entries : JSON.parse(savedSnapshot);
+  const day = visibleEntries.filter((e) => e.date === date);
+  const tabEntries = day.filter((e) => (tab === "raids" ? e.kind === "raid" : e.kind !== "raid"));
+  const tilt = (event: React.PointerEvent<HTMLElement>) => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
+    const el = event.currentTarget,
+      rect = el.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5,
+      y = (event.clientY - rect.top) / rect.height - 0.5;
+    el.style.setProperty("--tilt-x", -y * 7 + "deg");
+    el.style.setProperty("--tilt-y", x * 9 + "deg");
+    el.style.setProperty("--shine-x", (x + 0.5) * 100 + "%");
+    el.style.setProperty("--shine-y", (y + 0.5) * 100 + "%");
+  };
+  const untilt = (event: React.PointerEvent<HTMLElement>) => {
+    event.currentTarget.style.setProperty("--tilt-x", "0deg");
+    event.currentTarget.style.setProperty("--tilt-y", "0deg");
+  };
+  const saveAll = async () => {
+    setSaving(true);
+    setConflict(false);
+    try {
+      const previous: Entry[] = JSON.parse(savedSnapshot);
+      const changes: {entry: Entry; version?: string | null; remove?: boolean}[] = [];
+      for (const e of entries) {
+        const old = previous.find((x) => entryKey(x) === entryKey(e));
+        if (JSON.stringify(old) !== JSON.stringify(e))
+          changes.push({entry: e, version: old?.version || null});
+      }
+      for (const e of previous) {
+        if (!entries.some((x) => entryKey(x) === entryKey(e)))
+          changes.push({entry: e, version: e.version, remove: true});
+      }
+      if (!changes.length) return;
+      const d = await api("agenda", {date, changes});
+      version.current = d.version;
+      setEntries(d.entries);
+      setSavedSnapshot(JSON.stringify(d.entries));
+      setMessage("Alterações guardadas e visíveis na agenda pública.");
+      if (user && (user.owner || user.events))
+        api("catalog")
+          .then((c) => setCatalog(c.items))
+          .catch(() => {});
+    } catch (e) {
+      const err = e as Error & {status?: number};
+      if (err.status === 409) setConflict(true);
+      setMessage(err.message);
+    } finally {
+      setSaving(false);
+    }
+  };
+  // Conflito: carrega a versão atual e reaplica o rascunho por cima, sem pisar horários que outra pessoa mudou.
+  const rebase = async () => {
+    setSaving(true);
+    try {
+      const d = await api("agenda?date=" + date);
+      const base: Entry[] = JSON.parse(savedSnapshot),
+        fresh: Entry[] = d.entries;
+      const {entries: result, clashes: hit} = rebaseDraft(base, entries, fresh);
+      const clashes = hit.map(
+        (e) => hours(e.time) + (e.kind === "raid" ? " (vaga " + ((e.lane || 0) + 1) + ")" : ""),
+      );
+      version.current = d.version;
+      setSavedSnapshot(JSON.stringify(fresh));
+      setEntries(result);
+      setConflict(false);
+      setMessage(
+        clashes.length
+          ? "Agenda atualizada. Ficou a versão da outra pessoa em " +
+              clashes.join(", ") +
+              "; revê esses horários. O resto do teu rascunho foi mantido."
+          : "Agenda atualizada e o teu rascunho foi mantido. Revê e clica em Guardar alterações.",
+      );
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+  const find = (kind: string, time: string, lane = 0) =>
+    day.find((e) => e.kind === kind && e.time === time && (e.lane || 0) === lane);
+  const label = date
+    ? new Intl.DateTimeFormat("pt-PT", {day: "2-digit", month: "2-digit", timeZone: "Europe/Lisbon"}).format(
+        new Date(date + "T12:00:00Z"),
+      )
+    : "";
+  const open = (kind: string, time: string, lane = 0) => {
+    if (editable(kind)) {
+      setEditError("");
+      setEdit(find(kind, time, lane) || blank(date, kind, time, lane));
+    }
+  };
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!edit || !canEdit(edit.kind)) return;
+    setEntries((old) => [
+      ...old.filter(
+        (x) =>
+          x.id !== edit.id &&
+          !(
+            x.date === edit.date &&
+            x.kind === edit.kind &&
+            x.time === edit.time &&
+            (x.lane || 0) === (edit.lane || 0)
+          ),
+      ),
+      edit,
+    ]);
+    setEdit(null);
+    setMessage("Alteração preparada. Clica em Guardar alterações para concluir.");
+  };
+  async function upload(file?: File) {
+    if (!file || !edit) return;
+    setEditError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setEditError("Escolhe uma imagem PNG, JPG ou WebP.");
+      return;
+    }
+    try {
+      const img = await createImageBitmap(file);
+      const c = document.createElement("canvas");
+      const ratio = Math.min(1, 1400 / img.width, 1000 / img.height);
+      c.width = Math.round(img.width * ratio);
+      c.height = Math.round(img.height * ratio);
+      const g = c.getContext("2d");
+      if (g) {
+        g.fillStyle = "#17151e";
+        g.fillRect(0, 0, c.width, c.height);
+        g.drawImage(img, 0, 0, c.width, c.height);
+      }
+      img.close();
+      let quality = 0.88;
+      let image = c.toDataURL("image/jpeg", quality);
+      while (image.length > 650000 && quality > 0.35) {
+        quality -= 0.1;
+        image = c.toDataURL("image/jpeg", quality);
+      }
+      if (image.length > 650000) {
+        setEditError("A imagem é demasiado grande. Escolhe uma imagem mais pequena.");
+        return;
+      }
+      setEdit({...edit, image});
+    } catch {
+      setEditError("Não foi possível abrir a imagem.");
+    }
+  }
+  async function exportImage() {
+    setBusy(true);
+    try {
+      await exportAgenda({entries: day, date, label, tab});
+    } catch {
+      setMessage("Não foi possível exportar a imagem. Tenta novamente.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  const pending = !loaded && <span className="loading-text">A carregar…</span>;
+  const isNew = !!edit && !entries.some((e) => e.id === edit.id);
+  return (
+    <main className={"poster-app " + (admin ? "editing" : "public-view")}>
+      <header>
+        <Link className="wordmark" href="/" aria-label="Malta Roleplay, início">
+          <img src="/malta-symbol.webp" width="128" height="128" alt="" />
+          <span className="brand-type">
+            MALTA<small>ROLEPLAY</small>
+          </span>
+        </Link>
+        <nav aria-label="Secções">
+          {(
+            [
+              ["schedule", "Cronograma", <CalendarDays key="i" size={17} />],
+              ["raids", "Assaltos", <Shield key="i" size={17} />],
+            ] as const
+          ).map(([id, name, icon]) => (
+            <button
+              key={id}
+              className={tab === id ? "tab-active" : ""}
+              aria-current={tab === id ? "page" : undefined}
+              onClick={() => setTab(id)}
+            >
+              {icon}
+              {name}
+            </button>
+          ))}
+        </nav>
+        <AccessPanel user={user} onUser={onUser} editing={admin} onEditing={setAdmin} dirty={dirty} />
+      </header>
+      <section className="brand-hero" aria-label="Malta Roleplay">
+        <div className="hero-art" aria-hidden="true" />
+        <MaltaScene />
+        <div className="hero-content">
+          <span className="eyebrow">
+            MALTA ROLEPLAY <b>/</b> SANTA GROUP
+          </span>
+          <h1 className={tab === "raids" ? "hero-long" : undefined}>
+            {tab === "schedule" ? (
+              <>
+                A cidade
+                <br />
+                <em>não para.</em>
+              </>
+            ) : (
+              <>
+                Cada confronto.
+                <br />
+                <em>A sua hora.</em>
+              </>
+            )}
+          </h1>
+          <p>
+            {tab === "schedule"
+              ? "Eventos, festas e novas histórias. Toda a programação da tua cidade, num só lugar."
+              : "Os encontros estão marcados. Consulta as facções, os locais e os rádios de cada confronto."}
+          </p>
+          <div className="hero-meta">
+            <Clock3 size={15} />
+            <span>Hora de Portugal</span>
+            <span className="hero-divider" />
+            <span>A tua próxima história começa aqui.</span>
+          </div>
+        </div>
+        <div className="hero-stamp">
+          <img src="/malta-symbol.webp" width="128" height="128" alt="" />
+          <span>
+            FEITO PARA
+            <br />
+            <strong>A NOSSA MALTA.</strong>
+          </span>
+        </div>
+      </section>
 
- <section className="poster-toolbar"><div className="agenda-intro"><span className="eyebrow">A TUA AGENDA</span><h2>{tab==="schedule"?"O que acontece na Malta.":"Encontra o teu confronto."}</h2></div><div className="toolbar-controls"><label className="date-control"><CalendarDays size={18}/><input aria-label="Selecionar data" type="date" value={date} onChange={e=>{if(dirty){setMessage("Guarda ou descarta o rascunho antes de mudar de dia.");return}setLoaded(false);version.current="";setDate(e.target.value)}}/></label><button className="primary" onClick={exportImage} disabled={busy||!date||!loaded}><Download size={18}/>{busy?"A exportar…":"Exportar imagem"}<span className="resolution-badge">FULL HD</span></button></div></section>
- {message&&<div className="notice" role="status">{message}{conflict&&<button className="primary" onClick={rebase} disabled={saving}><RefreshCw size={16}/>Atualizar e manter as minhas alterações</button>}<button aria-label="Fechar aviso" onClick={()=>{setMessage("");setConflict(false)}}><X size={16}/></button></div>}
- {admin&&<div className="editor-banner"><div><strong>Área de edição</strong><p>{user?.owner?"Acesso principal: eventos, festas e assaltos.":user?.events&&user?.raids?"Podes editar eventos, festas e assaltos.":user?.events?"Podes editar eventos e festas.":"Podes editar assaltos."} As alterações ficam públicas ao guardar.</p></div><div className="editor-save"><span className={dirty?"unsaved":"saved"}>{dirty?"Alterações por guardar":"Tudo guardado"}</span><button className="primary" onClick={saveAll} disabled={!dirty||!loaded||saving}><Check size={18}/>{saving?"A guardar…":"Guardar alterações"}</button>{dirty&&<button className="discard" onClick={()=>{if(!window.confirm("Descartar todas as alterações por guardar?"))return;setEntries(JSON.parse(savedSnapshot));setConflict(false);setMessage("Rascunho descartado. A agenda guardada foi mantida.")}}>Descartar rascunho</button>}</div></div>}
- {admin&&tab==="schedule"&&canEdit("event")&&<CatalogPanel entries={entries} catalog={catalog} date={date} onCatalog={setCatalog} onSuggest={setEntries} onMessage={setMessage} disabled={!loaded||saving}/>}
- {!admin&&loaded&&tabEntries.length===0&&<div className="empty-agenda" role="status">Ainda não há {tab==="schedule"?"eventos":"assaltos"} anunciados para este dia.</div>}
- <section className={"poster "+(tab==="raids"?"confrontations":"")} aria-busy={!loaded}><div className="poster-heading"><div><span className="section-kicker">{tab==="schedule"?"PROGRAMAÇÃO DIÁRIA":"CRONOGRAMA DE CONFRONTOS"}</span><h2>{tab==="schedule"?"Agenda da cidade":"Agenda de assaltos"}</h2></div><div className="poster-date"><CalendarDays size={18}/><span>{label}</span><small>HORA DE PORTUGAL</small></div></div>
- {tab==="schedule"?<><div className="section-heading"><div><span className="section-symbol"><Sparkles size={18}/></span><h3 className="large-title">Eventos grandes</h3></div><span className="section-caption">Quatro momentos. Uma cidade.</span></div><div className="big-grid">{big.map(time=>{const e=find("event",time);const can=editable("event");return <Cell key={time} editable={can} className={"big-card "+(!can?"readonly":"")} onPointerMove={tilt} onPointerLeave={untilt} label={(e?"Editar evento das ":"Adicionar evento às ")+hours(time)+(e?": "+e.name:"")} onClick={()=>open("event",time)}>{e?.image?<img className="event-image" src={e.image} alt={e.name}/>:<div className="image-placeholder">{!loaded?pending:e?null:can?<><ImagePlus size={30}/><span>Carregar imagem</span></>:<><CalendarDays size={28}/><span>Por anunciar</span><small>Em breve, mais uma história.</small></>}</div>}<div className="card-shade"/><time><Clock3 size={14} aria-hidden="true"/>{hours(time)}</time><h4>{e?.name||""}</h4>{can&&<span className="edit-card">{e?"Editar evento":"Adicionar evento"}</span>}</Cell>})}</div><div className="daily-columns">{[{kind:"event",title:"EVENTOS DIÁRIOS",times:eventSlots,icon:<CalendarDays/>},{kind:"party",title:"FESTAS",times:parties,icon:<PartyPopper/>}].map(section=><section className="daily-section" key={section.kind}><div className="daily-heading"><span className="section-symbol">{section.icon}</span><div><h3>{section.title}</h3><p>{section.kind==="party"?"O ponto de encontro da tua noite.":"Há sempre uma nova forma de jogar."}</p></div><span className="daily-count">{section.times.length} horários</span></div>{section.times.map(time=>{const e=find(section.kind,time);const can=editable(section.kind);return <Cell editable={can} className="daily-row" key={time} label={(e?"Editar ":"Adicionar ")+(section.kind==="party"?"festa":"evento")+" das "+hours(time)+(e?": "+e.name:"")} onClick={()=>open(section.kind,time)}><time>{hours(time)}</time><span className={!e?"unfilled":""}>{!loaded?pending:e?.name||(can?(section.kind==="party"?"+ Adicionar festa":"+ Adicionar evento"):"")}</span>{can&&<span className="row-action" aria-hidden="true">{e?"Editar":"Adicionar"}</span>}</Cell>})}</section>)}</div></>:<div className="confrontation-table"><div className="confrontation-columns" aria-hidden="true"><span>HORÁRIO</span><span>CONFRONTO 01</span><span>CONFRONTO 02</span></div>{raids.map(time=><div className="confrontation-row" key={time}><time>{time}</time>{[0,1].map(lane=>{const e=find("raid",time,lane);const can=editable("raid");return <Cell editable={can} className={"confrontation-slot "+(!e?"free":"")} key={lane} onClick={()=>open("raid",time,lane)} label={(e?"Editar":"Adicionar")+" confronto às "+time+", vaga "+(lane+1)+(e?": "+e.faction1+" contra "+e.faction2:"")}>{e?<><h4><span>{e.faction1}</span><b>VS</b><span>{e.faction2}</span></h4><p><span><MapPin size={12} aria-hidden="true"/>{e.location}</span><span><Radio size={12} aria-hidden="true"/>Rádio {e.radio}</span></p></>:<span>{!loaded?"A carregar…":can?"+ Adicionar confronto":"Horário livre"}</span>}</Cell>})}</div>)}</div>}
- <div className="poster-footer"><span><img src="/malta-symbol.webp" width="128" height="128" alt=""/>MALTA ROLEPLAY <b>/</b> SANTA GROUP</span><span><Clock3 size={13}/> Hora de Portugal <b>·</b> {longDate(date)}</span></div></section>
- <aside className="community-strip"><img className="community-art" src="/malta-community.webp" width="384" height="384" loading="lazy" decoding="async" alt="Malta — Seja gente boa!"/><div><span className="eyebrow">O ESPÍRITO DA MALTA</span><h2>Joga a tua história.<br/><em>Respeita a de todos.</em></h2><p>Uma comunidade faz-se de boas pessoas.</p></div><span className="community-signature">MALTA<br/><small>É SOBRE PESSOAS.</small></span></aside>
- <footer><span className="footer-brand"><img src="/malta-symbol.webp" width="128" height="128" alt=""/>MALTA <small>ROLEPLAY</small></span><p>A tua cidade. A tua história.</p><span>PORTUGAL <b>/</b> SANTA GROUP</span></footer>
- {edit&&<Modal onClose={()=>setEdit(null)} labelledBy="edit-title"><form className="modal" onSubmit={save}><div className="modal-title"><h2 id="edit-title">{(isNew?"Adicionar ":"Editar ")+(edit.kind==="raid"?"confronto":edit.kind==="party"?"festa":"evento")}</h2><button type="button" aria-label="Fechar" onClick={()=>setEdit(null)}><X/></button></div><p>{longDate(date)} · {hours(edit.time)}{edit.kind==="raid"?" · Vaga "+((edit.lane||0)+1):""}</p>{editError&&<p className="form-error" role="alert">{editError}</p>}{(edit.kind==="raid"?[["faction1","Facção 1"],["faction2","Facção 2"],["location","Local"],["radio","Rádio"]]:[["name",edit.kind==="party"?"Nome da festa":"Nome do evento"]]).map(([key,title],i)=><label key={key}>{title}<input autoFocus={i===0} required list={key==="name"?"catalog-names":undefined} maxLength={key==="radio"?12:70} value={String(edit[key as keyof Entry]||"")} onChange={e=>setEdit({...edit,[key]:e.target.value})}/></label>)}
- <datalist id="catalog-names">{catalog.filter(c=>c.enabled&&c.kind===(edit.kind==="party"?"party":big.includes(edit.time)?"large":"event")).map(c=><option key={c.id} value={c.name}/>)}</datalist>
- {edit.kind==="event"&&big.includes(edit.time)&&<div className="upload-field"><label>Imagem do evento grande<input type="file" accept="image/png,image/jpeg,image/webp" onChange={e=>upload(e.target.files?.[0])}/></label>{edit.image&&<><img src={edit.image} alt="Pré-visualização"/><button type="button" onClick={()=>setEdit({...edit,image:""})}>Remover imagem</button></>}</div>}
- <button className="primary" type="submit"><Check size={18}/>Aplicar ao rascunho</button>{!isNew&&<button type="button" className="delete" onClick={()=>{setEntries(old=>old.filter(e=>e.id!==edit.id));setEdit(null)}}>Remover da agenda</button>}</form></Modal>}
- </main>
+      <section className="poster-toolbar">
+        <div className="agenda-intro">
+          <span className="eyebrow">A TUA AGENDA</span>
+          <h2>{tab === "schedule" ? "O que acontece na Malta." : "Encontra o teu confronto."}</h2>
+        </div>
+        <div className="toolbar-controls">
+          <label className="date-control">
+            <CalendarDays size={18} />
+            <input
+              aria-label="Selecionar data"
+              type="date"
+              value={date}
+              onChange={(e) => {
+                if (dirty) {
+                  setMessage("Guarda ou descarta o rascunho antes de mudar de dia.");
+                  return;
+                }
+                setLoaded(false);
+                version.current = "";
+                setDate(e.target.value);
+              }}
+            />
+          </label>
+          <button className="primary" onClick={exportImage} disabled={busy || !date || !loaded}>
+            <Download size={18} />
+            {busy ? "A exportar…" : "Exportar imagem"}
+            <span className="resolution-badge">FULL HD</span>
+          </button>
+        </div>
+      </section>
+      {message && (
+        <div className="notice" role="status">
+          {message}
+          {conflict && (
+            <button className="primary" onClick={rebase} disabled={saving}>
+              <RefreshCw size={16} />
+              Atualizar e manter as minhas alterações
+            </button>
+          )}
+          <button
+            aria-label="Fechar aviso"
+            onClick={() => {
+              setMessage("");
+              setConflict(false);
+            }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      {admin && (
+        <div className="editor-banner">
+          <div>
+            <strong>Área de edição</strong>
+            <p>
+              {user?.owner
+                ? "Acesso principal: eventos, festas e assaltos."
+                : user?.events && user?.raids
+                  ? "Podes editar eventos, festas e assaltos."
+                  : user?.events
+                    ? "Podes editar eventos e festas."
+                    : "Podes editar assaltos."}{" "}
+              As alterações ficam públicas ao guardar.
+            </p>
+          </div>
+          <div className="editor-save">
+            <span className={dirty ? "unsaved" : "saved"}>
+              {dirty ? "Alterações por guardar" : "Tudo guardado"}
+            </span>
+            <button className="primary" onClick={saveAll} disabled={!dirty || !loaded || saving}>
+              <Check size={18} />
+              {saving ? "A guardar…" : "Guardar alterações"}
+            </button>
+            {dirty && (
+              <button
+                className="discard"
+                onClick={() => {
+                  if (!window.confirm("Descartar todas as alterações por guardar?")) return;
+                  setEntries(JSON.parse(savedSnapshot));
+                  setConflict(false);
+                  setMessage("Rascunho descartado. A agenda guardada foi mantida.");
+                }}
+              >
+                Descartar rascunho
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      {admin && tab === "schedule" && canEdit("event") && (
+        <CatalogPanel
+          entries={entries}
+          catalog={catalog}
+          date={date}
+          onCatalog={setCatalog}
+          onSuggest={setEntries}
+          onMessage={setMessage}
+          disabled={!loaded || saving}
+        />
+      )}
+      {!admin && loaded && tabEntries.length === 0 && (
+        <div className="empty-agenda" role="status">
+          Ainda não há {tab === "schedule" ? "eventos" : "assaltos"} anunciados para este dia.
+        </div>
+      )}
+      <section className={"poster " + (tab === "raids" ? "confrontations" : "")} aria-busy={!loaded}>
+        <div className="poster-heading">
+          <div>
+            <span className="section-kicker">
+              {tab === "schedule" ? "PROGRAMAÇÃO DIÁRIA" : "CRONOGRAMA DE CONFRONTOS"}
+            </span>
+            <h2>{tab === "schedule" ? "Agenda da cidade" : "Agenda de assaltos"}</h2>
+          </div>
+          <div className="poster-date">
+            <CalendarDays size={18} />
+            <span>{label}</span>
+            <small>HORA DE PORTUGAL</small>
+          </div>
+        </div>
+        {tab === "schedule" ? (
+          <>
+            <div className="section-heading">
+              <div>
+                <span className="section-symbol">
+                  <Sparkles size={18} />
+                </span>
+                <h3 className="large-title">Eventos grandes</h3>
+              </div>
+              <span className="section-caption">Quatro momentos. Uma cidade.</span>
+            </div>
+            <div className="big-grid">
+              {big.map((time) => {
+                const e = find("event", time);
+                const can = editable("event");
+                return (
+                  <Cell
+                    key={time}
+                    editable={can}
+                    className={"big-card " + (!can ? "readonly" : "")}
+                    onPointerMove={tilt}
+                    onPointerLeave={untilt}
+                    label={
+                      (e ? "Editar evento das " : "Adicionar evento às ") +
+                      hours(time) +
+                      (e ? ": " + e.name : "")
+                    }
+                    onClick={() => open("event", time)}
+                  >
+                    {e?.image ? (
+                      <img className="event-image" src={e.image} alt={e.name} />
+                    ) : (
+                      <div className="image-placeholder">
+                        {!loaded ? (
+                          pending
+                        ) : e ? null : can ? (
+                          <>
+                            <ImagePlus size={30} />
+                            <span>Carregar imagem</span>
+                          </>
+                        ) : (
+                          <>
+                            <CalendarDays size={28} />
+                            <span>Por anunciar</span>
+                            <small>Em breve, mais uma história.</small>
+                          </>
+                        )}
+                      </div>
+                    )}
+                    <div className="card-shade" />
+                    <time>
+                      <Clock3 size={14} aria-hidden="true" />
+                      {hours(time)}
+                    </time>
+                    <h4>{e?.name || ""}</h4>
+                    {can && <span className="edit-card">{e ? "Editar evento" : "Adicionar evento"}</span>}
+                  </Cell>
+                );
+              })}
+            </div>
+            <div className="daily-columns">
+              {[
+                {kind: "event", title: "EVENTOS DIÁRIOS", times: eventSlots, icon: <CalendarDays />},
+                {kind: "party", title: "FESTAS", times: parties, icon: <PartyPopper />},
+              ].map((section) => (
+                <section className="daily-section" key={section.kind}>
+                  <div className="daily-heading">
+                    <span className="section-symbol">{section.icon}</span>
+                    <div>
+                      <h3>{section.title}</h3>
+                      <p>
+                        {section.kind === "party"
+                          ? "O ponto de encontro da tua noite."
+                          : "Há sempre uma nova forma de jogar."}
+                      </p>
+                    </div>
+                    <span className="daily-count">{section.times.length} horários</span>
+                  </div>
+                  {section.times.map((time) => {
+                    const e = find(section.kind, time);
+                    const can = editable(section.kind);
+                    return (
+                      <Cell
+                        editable={can}
+                        className="daily-row"
+                        key={time}
+                        label={
+                          (e ? "Editar " : "Adicionar ") +
+                          (section.kind === "party" ? "festa" : "evento") +
+                          " das " +
+                          hours(time) +
+                          (e ? ": " + e.name : "")
+                        }
+                        onClick={() => open(section.kind, time)}
+                      >
+                        <time>{hours(time)}</time>
+                        <span className={!e ? "unfilled" : ""}>
+                          {!loaded
+                            ? pending
+                            : e?.name ||
+                              (can
+                                ? section.kind === "party"
+                                  ? "+ Adicionar festa"
+                                  : "+ Adicionar evento"
+                                : "")}
+                        </span>
+                        {can && (
+                          <span className="row-action" aria-hidden="true">
+                            {e ? "Editar" : "Adicionar"}
+                          </span>
+                        )}
+                      </Cell>
+                    );
+                  })}
+                </section>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="confrontation-table">
+            <div className="confrontation-columns" aria-hidden="true">
+              <span>HORÁRIO</span>
+              <span>CONFRONTO 01</span>
+              <span>CONFRONTO 02</span>
+            </div>
+            {raids.map((time) => (
+              <div className="confrontation-row" key={time}>
+                <time>{time}</time>
+                {[0, 1].map((lane) => {
+                  const e = find("raid", time, lane);
+                  const can = editable("raid");
+                  return (
+                    <Cell
+                      editable={can}
+                      className={"confrontation-slot " + (!e ? "free" : "")}
+                      key={lane}
+                      onClick={() => open("raid", time, lane)}
+                      label={
+                        (e ? "Editar" : "Adicionar") +
+                        " confronto às " +
+                        time +
+                        ", vaga " +
+                        (lane + 1) +
+                        (e ? ": " + e.faction1 + " contra " + e.faction2 : "")
+                      }
+                    >
+                      {e ? (
+                        <>
+                          <h4>
+                            <span>{e.faction1}</span>
+                            <b>VS</b>
+                            <span>{e.faction2}</span>
+                          </h4>
+                          <p>
+                            <span>
+                              <MapPin size={12} aria-hidden="true" />
+                              {e.location}
+                            </span>
+                            <span>
+                              <Radio size={12} aria-hidden="true" />
+                              Rádio {e.radio}
+                            </span>
+                          </p>
+                        </>
+                      ) : (
+                        <span>
+                          {!loaded ? "A carregar…" : can ? "+ Adicionar confronto" : "Horário livre"}
+                        </span>
+                      )}
+                    </Cell>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="poster-footer">
+          <span>
+            <img src="/malta-symbol.webp" width="128" height="128" alt="" />
+            MALTA ROLEPLAY <b>/</b> SANTA GROUP
+          </span>
+          <span>
+            <Clock3 size={13} /> Hora de Portugal <b>·</b> {longDate(date)}
+          </span>
+        </div>
+      </section>
+      <aside className="community-strip">
+        <img
+          className="community-art"
+          src="/malta-community.webp"
+          width="384"
+          height="384"
+          loading="lazy"
+          decoding="async"
+          alt="Malta — Seja gente boa!"
+        />
+        <div>
+          <span className="eyebrow">O ESPÍRITO DA MALTA</span>
+          <h2>
+            Joga a tua história.
+            <br />
+            <em>Respeita a de todos.</em>
+          </h2>
+          <p>Uma comunidade faz-se de boas pessoas.</p>
+        </div>
+        <span className="community-signature">
+          MALTA
+          <br />
+          <small>É SOBRE PESSOAS.</small>
+        </span>
+      </aside>
+      <footer>
+        <span className="footer-brand">
+          <img src="/malta-symbol.webp" width="128" height="128" alt="" />
+          MALTA <small>ROLEPLAY</small>
+        </span>
+        <p>A tua cidade. A tua história.</p>
+        <span>
+          PORTUGAL <b>/</b> SANTA GROUP
+        </span>
+      </footer>
+      {edit && (
+        <Modal onClose={() => setEdit(null)} labelledBy="edit-title">
+          <form className="modal" onSubmit={save}>
+            <div className="modal-title">
+              <h2 id="edit-title">
+                {(isNew ? "Adicionar " : "Editar ") +
+                  (edit.kind === "raid" ? "confronto" : edit.kind === "party" ? "festa" : "evento")}
+              </h2>
+              <button type="button" aria-label="Fechar" onClick={() => setEdit(null)}>
+                <X />
+              </button>
+            </div>
+            <p>
+              {longDate(date)} · {hours(edit.time)}
+              {edit.kind === "raid" ? " · Vaga " + ((edit.lane || 0) + 1) : ""}
+            </p>
+            {editError && (
+              <p className="form-error" role="alert">
+                {editError}
+              </p>
+            )}
+            {(edit.kind === "raid"
+              ? [
+                  ["faction1", "Facção 1"],
+                  ["faction2", "Facção 2"],
+                  ["location", "Local"],
+                  ["radio", "Rádio"],
+                ]
+              : [["name", edit.kind === "party" ? "Nome da festa" : "Nome do evento"]]
+            ).map(([key, title], i) => (
+              <label key={key}>
+                {title}
+                <input
+                  autoFocus={i === 0}
+                  required
+                  list={key === "name" ? "catalog-names" : undefined}
+                  maxLength={key === "radio" ? 12 : 70}
+                  value={String(edit[key as keyof Entry] || "")}
+                  onChange={(e) => setEdit({...edit, [key]: e.target.value})}
+                />
+              </label>
+            ))}
+            <datalist id="catalog-names">
+              {catalog
+                .filter(
+                  (c) =>
+                    c.enabled &&
+                    c.kind ===
+                      (edit.kind === "party" ? "party" : big.includes(edit.time) ? "large" : "event"),
+                )
+                .map((c) => (
+                  <option key={c.id} value={c.name} />
+                ))}
+            </datalist>
+            {edit.kind === "event" && big.includes(edit.time) && (
+              <div className="upload-field">
+                <label>
+                  Imagem do evento grande
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(e) => upload(e.target.files?.[0])}
+                  />
+                </label>
+                {edit.image && (
+                  <>
+                    <img src={edit.image} alt="Pré-visualização" />
+                    <button type="button" onClick={() => setEdit({...edit, image: ""})}>
+                      Remover imagem
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+            <button className="primary" type="submit">
+              <Check size={18} />
+              Aplicar ao rascunho
+            </button>
+            {!isNew && (
+              <button
+                type="button"
+                className="delete"
+                onClick={() => {
+                  setEntries((old) => old.filter((e) => e.id !== edit.id));
+                  setEdit(null);
+                }}
+              >
+                Remover da agenda
+              </button>
+            )}
+          </form>
+        </Modal>
+      )}
+    </main>
+  );
 }
