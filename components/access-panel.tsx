@@ -4,12 +4,13 @@ import {Shield,X,LogOut,Users} from "lucide-react";
 export type AccessUser={uid:string;email:string;events:boolean;raids:boolean;disabled:boolean;owner?:boolean};
 export async function api(path:string,body?:unknown,method?:string){
  const res=await fetch("/api/malta/"+path,{method:method||(body===undefined?"GET":"POST"),credentials:"same-origin",headers:body===undefined?undefined:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
- const data=await res.json() as any;if(!res.ok)throw new Error(data.error||"Não foi possível concluir o pedido.");return data;
+ const data=await res.json().catch(()=>({error:"O servidor não respondeu corretamente. Tenta novamente."})) as any;if(!res.ok||data.error)throw new Error(data.error||"Não foi possível concluir o pedido.");return data;
 }
 export default function AccessPanel({user,onUser,editing,onEditing,dirty}:{user:AccessUser|null;onUser:(user:AccessUser|null)=>void;editing:boolean;onEditing:(value:boolean)=>void;dirty:boolean}){
  const [defaultEmail,setDefaultEmail]=useState(""),[show,setShow]=useState(false),[setup,setSetup]=useState(false),[manage,setManage]=useState(false),[error,setError]=useState(""),[status,setStatus]=useState(""),[busy,setBusy]=useState(false);
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[events,setEvents]=useState(true),[raids,setRaids]=useState(false),[users,setUsers]=useState<AccessUser[]>([]);
  useEffect(()=>{api("me").then(d=>{onUser(d.user);setSetup(d.setup);if(d.setupEmail){setDefaultEmail(d.setupEmail);setEmail(d.setupEmail)}}).catch(e=>setError(e.message))},[onUser]);
+ useEffect(()=>{if(!show)return;const esc=(e:KeyboardEvent)=>{if(e.key==="Escape"){setShow(false);setPassword("")}};window.addEventListener("keydown",esc);return()=>window.removeEventListener("keydown",esc)},[show]);
  const login=async(e:React.FormEvent)=>{e.preventDefault();setBusy(true);setError("");try{const d=await api(setup?"setup":"login",{email,password});onUser(d.user);setPassword("");setShow(false);setSetup(false);onEditing(true)}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
  const list=async()=>{setBusy(true);setError("");try{const d=await api("users");setUsers(d.users)}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
  const create=async(e:React.FormEvent)=>{e.preventDefault();setBusy(true);setError("");setStatus("");try{await api("users",{email,password,events,raids});setEmail("");setPassword("");setStatus("Conta criada. Já pode iniciar sessão com os acessos atribuídos.");const d=await api("users");setUsers(d.users)}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
