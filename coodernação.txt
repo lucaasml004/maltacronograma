@@ -333,6 +333,14 @@ PRIORIDADE 4 — PREPARAR PRODUÇÃO
 
 11. COMO NOS COORDENAMOS
 
+REGRA OBRIGATÓRIA — PULL E PUSH (vale para todos, pessoas e agentes de IA):
+- Antes de começar QUALQUER tarefa: git pull obrigatório.
+- Ao começar a tarefa: registar em §12 o que se vai fazer e dar push
+  imediatamente, antes de escrever código, para o outro ver que está ocupado.
+- Ao terminar ou pausar: commit e push obrigatório.
+- Se a tarefa ou os ficheiros já estiverem registados por outra pessoa em §12,
+  não começar; combinar primeiro.
+
 Antes de começar:
 - Fazer git pull e confirmar a branch atual.
 - Registar aqui a tarefa que vai ser assumida.
@@ -373,6 +381,23 @@ Ficheiros/áreas reservados:
 
 Próxima entrega esperada:
   Login principal e permissões reais validados de ponta a ponta.
+
+  Data: 09/12/2026
+  Responsável: João (colega) + Claude Code
+  Branch / PR / commit: feat/revisao-p3-catalogo
+  O que foi alterado:
+   - Regra obrigatória de pull/push em §11.
+   - Guardar a agenda já não reativa nomes desativados no catálogo
+     (só cria nomes novos).
+  Testes e resultado:
+   - tsc OK, testes do gerador 7/7, testes de acesso 5/6 (o que falha é
+     a leitura do Firestore: sem .dev.vars neste PC).
+   - Vista pública vista em headless: desktop 1440 e telemóvel 390,
+     sem overflow horizontal; 3D renderiza. Não substitui revisão humana.
+  Bloqueios: falta .dev.vars (canal privado) e ativar E-mail/palavra-passe
+   no Firebase Authentication. P1 e P2 continuam por validar.
+  Próximo passo: com credenciais, validar P1/P2 e a correção do catálogo
+   contra o Firestore real.
 
 Para cada atualização, acrescentar:
   Data:
