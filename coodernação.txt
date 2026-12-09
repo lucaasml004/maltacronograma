@@ -524,7 +524,9 @@ REGISTO DE TAREFA — CODEX DESTA CONVERSA
 REGISTO DE TAREFA — JOÃO (COLEGA) + CLAUDE CODE
   Identificador: JOAO-REVISAO-SEM-FIREBASE
   Data: 09/12/2026
-  Estado: CONCLUÍDA, à espera de revisão no PR #1
+  Estado: CONCLUÍDA E INTEGRADA na main (merge do PR #1, 09/12/2026,
+    commit 4cbe4c6). DONO-2/DONO-3 já podem começar após git pull.
+    Era: PR #1
     (https://github.com/lucaasml004/maltacronograma/pull/1).
   Branch: feat/revisao-p3-catalogo. Detalhes e testes na secção 12 do PR.
   Reservas: libertadas.
