@@ -473,6 +473,50 @@ REGISTO DE TAREFA — CODEX DESTA CONVERSA
   Próximo passo: aguardar uma tarefa livre atribuída pelo dono.
     Não assumir tarefas ou ficheiros registados por outra pessoa.
 
+REGISTO DE TAREFA — JOÃO (COLEGA) + CLAUDE CODE
+  Identificador: JOAO-REVISAO-SEM-FIREBASE
+  Data: 09/12/2026
+  Estado: CONCLUÍDA, à espera de revisão no PR #1
+    (https://github.com/lucaasml004/maltacronograma/pull/1).
+  Branch: feat/revisao-p3-catalogo. Detalhes e testes na secção 12 do PR.
+  Reservas: libertadas.
+
+  Identificador: JOAO-ENTREGA-1
+  Estado: RESERVADA, BLOQUEADA até chegar o .dev.vars (canal privado)
+    e o E-mail/palavra-passe estar ativo no Firebase Authentication.
+  Âmbito: validar login, contas, permissões e desativação de ponta a ponta;
+    correr tests/firebase-roles.test.mjs; corrigir o que falhar.
+  Ficheiros reservados quando começar: lib/server/firebase.ts,
+    components/access-panel.tsx, tests/firebase-roles.test.mjs.
+
+TAREFAS LIVRES PROPOSTAS AO DONO / CODEX DO DONO (pedido do João)
+  Antes de começar: fazer merge do PR #1 para main (mexe em
+  agenda-client.tsx, route.ts, catalog-panel.tsx, access-panel.tsx e
+  export-agenda.ts) para não haver conflitos. Reservar aqui antes de
+  implementar, como manda a §11.
+
+  DONO-1 — Ativar o Firebase Authentication e criar a conta principal
+    Só o dono pode: ativar E-mail/palavra-passe no Console e criar a conta
+    principal no localhost dele com o e-mail autorizado. Avisar no PR #1.
+
+  DONO-2 — Atualização leve da agenda pública
+    Hoje a página volta a descarregar o dia inteiro, imagens base64
+    incluídas, a cada 30 s. Pedir só o que mudou (ex.: versão/updateTime
+    do dia, ou imagens servidas à parte) e manter os dados em direto.
+    Ficheiros: components/agenda-client.tsx (efeito de carregamento),
+    app/api/malta/[...path]/route.ts (GET agenda).
+
+  DONO-3 — Conflito 409 sem perder o rascunho
+    Hoje, após "a agenda foi alterada por outra pessoa", a única saída é
+    descartar o rascunho. Oferecer "Atualizar e manter as minhas
+    alterações": carregar a versão atual e reaplicar o rascunho por cima,
+    mostrando os horários em que houve choque.
+    Ficheiros: components/agenda-client.tsx (saveAll).
+
+  DONO-4 — Revisão visual humana
+    Rever no telemóvel e no computador a vista pública, a área de edição e
+    os PNG exportados; registar aqui o que quer mudar.
+
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
 NÃO ADICIONAR PALAVRAS-PASSE, TOKENS OU CHAVES PRIVADAS.
