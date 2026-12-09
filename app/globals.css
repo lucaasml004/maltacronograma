@@ -2235,3 +2235,8 @@ div.confrontation-slot {
   min-height: 0;
   line-height: 1;
 }
+/* Imagem por defeito do evento grande num horário ainda sem evento: apagada, por trás de "Por anunciar". */
+.event-image.idle {
+  opacity: 0.28;
+  filter: saturate(0.7);
+}
