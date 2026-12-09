@@ -418,9 +418,13 @@ Responsável pelo código:
 
 Tarefa em curso:
   Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
+  EM CURSO (João + Claude, branch feat/revisao-p3-catalogo), sem Firebase:
+  validar exportação PNG, vista de administrador em desktop/telemóvel,
+  teclado/foco nos modais, tratamento de erros e npm run build.
 
 Ficheiros/áreas reservados:
-  Nenhum reservado neste momento.
+  João: components/agenda-client.tsx, access-panel.tsx, catalog-panel.tsx,
+  lib/export-agenda.ts, app/globals.css (até ao PR desta branch).
 
 Última entrega:
   Base do site, identidade 3D, Firebase, catálogo, sugestões e API de acessos.
