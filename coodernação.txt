@@ -3,6 +3,53 @@ Passagem de trabalho e coordenação entre colaboradores
 Atualizado em: 09/12/2026
 ====================================================
 
+
+TRABALHO ATRIBUÍDO AO COLEGA — ASSUMIR A IMPLEMENTAÇÃO
+====================================================
+
+Pedido do dono: continuar o desenvolvimento do projeto a partir do código
+já existente neste repositório. Implementar e corrigir, não ficar apenas
+num plano ou numa análise. Preservar os requisitos descritos abaixo.
+
+ENTREGA 1 — AUTENTICAÇÃO E ACESSOS
+1. Confirmar com o dono a ativação do Firebase Authentication.
+2. Concluir o fluxo de criação da conta principal no site.
+3. Validar o painel onde o principal cria e-mail, palavra-passe inicial
+   e permissões dos colaboradores.
+4. Garantir separação real entre eventos/festas e assaltos, no servidor.
+5. Testar login, logout, renovação de sessão e desativação de contas.
+6. Corrigir problemas encontrados e executar os testes autenticados.
+
+ENTREGA 2 — FUNCIONAMENTO COMPLETO DA AGENDA
+1. Testar pelo site o cadastro, edição e remoção de eventos e festas.
+2. Testar carregamento de imagens dos quatro eventos grandes.
+3. Confirmar dados guardados e visíveis numa sessão diferente.
+4. Validar o catálogo automático dos nomes e as sugestões aleatórias.
+5. Garantir que o gerador nunca altera os assaltos.
+6. Validar conflitos de edição e mensagens de erro, sem perder rascunhos.
+
+ENTREGA 3 — ACABAMENTO E PREPARAÇÃO PARA PUBLICAR
+1. Rever o visual existente com o dono, mantendo a identidade Malta e 3D.
+2. Corrigir problemas reais de apresentação em desktop e telemóvel.
+3. Validar os ficheiros PNG exportados em 1920 x 1080.
+4. Rever desempenho, acessibilidade e alternativa sem WebGL.
+5. Preparar o alojamento e os segredos, com aprovação do destino pelo dono.
+
+CRITÉRIO DE CONCLUSÃO
+O dono consegue criar a conta principal, criar acessos separados, guardar
+a agenda, consultar os dados noutra sessão, sugerir um cronograma sem
+alterar assaltos e exportar imagens legíveis em Full HD.
+Os testes relevantes passam e as limitações restantes ficam documentadas.
+
+COMO ENTREGAR
+- Criar uma branch de trabalho e abrir pull request.
+- Fazer commits pequenos, indicando o que foi corrigido.
+- Atualizar este ficheiro com testes, resultados e pendências.
+- Não escrever credenciais neste documento ou no repositório.
+- Se o Authentication continuar inativo, informar esse bloqueio e avançar
+  com revisão de código, tratamento de erros e testes que não dependam dele.
+
+
 1. OBJETIVO
 
 Construir uma agenda pública da Malta Roleplay, pertencente à Santa Group.
@@ -370,7 +417,7 @@ Responsável pelo código:
   Colega — preencher nome/identificação.
 
 Tarefa em curso:
-  A definir após concluir a ativação do Authentication.
+  Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
 
 Ficheiros/áreas reservados:
   Nenhum reservado neste momento.
