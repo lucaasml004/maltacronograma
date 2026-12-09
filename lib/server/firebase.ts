@@ -60,20 +60,34 @@ export async function accessToken() {
   oauth = {token: data.access_token, until: Date.now() + (data.expires_in - 120) * 1000};
   return oauth.token;
 }
-export async function google(url: string, method = "GET", body?: unknown, optional = false): Promise<any> {
+export type Doc = Record<string, unknown>;
+type GoogleError = {error?: {message?: string; status?: string}};
+type FirestoreDoc = {fields: {json: {stringValue: string}}; updateTime: string};
+type AuthResult = {
+  localId: string;
+  idToken: string;
+  refreshToken: string;
+  users?: {localId: string; disabled?: boolean}[];
+};
+export async function google<T = Doc>(
+  url: string,
+  method = "GET",
+  body?: unknown,
+  optional = false,
+): Promise<T> {
   const r = await fetch(url, {
     method,
     headers: {Authorization: "Bearer " + (await accessToken()), "Content-Type": "application/json"},
     body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(20000),
   });
-  const data = (await r.json()) as any;
-  if (optional && r.status === 404) return null;
+  const data = (await r.json()) as T & GoogleError;
+  if (optional && r.status === 404) return null as T;
   if (!r.ok) {
     if (
       (r.status === 400 && /stored version.*required base version/i.test(data.error?.message || "")) ||
       [409, 412].includes(r.status) ||
-      ["ABORTED", "FAILED_PRECONDITION", "ALREADY_EXISTS"].includes(data.error?.status)
+      ["ABORTED", "FAILED_PRECONDITION", "ALREADY_EXISTS"].includes(data.error?.status || "")
     )
       throw new ApiError(409, "A agenda foi alterada por outra pessoa. Recarrega os dados antes de guardar.");
     if (data.error?.message?.includes("EMAIL_EXISTS"))
@@ -89,9 +103,9 @@ export async function google(url: string, method = "GET", body?: unknown, option
 }
 export const docRoot = () => `projects/${project()}/databases/(default)/documents`;
 export const docUrl = (path: string) => "https://firestore.googleapis.com/v1/" + docRoot() + "/" + path;
-export async function readDoc(path: string) {
-  const d = await google(docUrl(path), "GET", undefined, true);
-  return d ? {value: JSON.parse(d.fields.json.stringValue), version: d.updateTime} : null;
+export async function readDoc<T extends Doc = Doc>(path: string) {
+  const d = await google<FirestoreDoc | null>(docUrl(path), "GET", undefined, true);
+  return d ? {value: JSON.parse(d.fields.json.stringValue) as T, version: d.updateTime} : null;
 }
 export function writeDoc(path: string, value: unknown, version?: string | null) {
   return {
@@ -103,19 +117,19 @@ export async function commit(writes: unknown[]) {
   if (writes.length)
     await google("https://firestore.googleapis.com/v1/" + docRoot() + ":commit", "POST", {writes});
 }
-export async function listDocs(collection: string) {
-  const docs: any[] = [];
+export async function listDocs<T extends Doc = Doc>(collection: string) {
+  const docs: FirestoreDoc[] = [];
   let token = "";
   do {
-    const d = await google(
+    const d = await google<{documents?: FirestoreDoc[]; nextPageToken?: string}>(
       docUrl(collection) + "?pageSize=1000" + (token ? "&pageToken=" + encodeURIComponent(token) : ""),
     );
     docs.push(...(d.documents || []));
     token = d.nextPageToken || "";
   } while (token && docs.length < 20000);
-  return docs.map((x: any) => ({value: JSON.parse(x.fields.json.stringValue), version: x.updateTime}));
+  return docs.map((x) => ({value: JSON.parse(x.fields.json.stringValue) as T, version: x.updateTime}));
 }
-export async function authRequest(action: string, body: unknown) {
+export async function authRequest(action: string, body: unknown): Promise<AuthResult> {
   const key = setting("FIREBASE_API_KEY");
   if (!key) throw new ApiError(503, "Configuração do login em falta.");
   const r = await fetch(
@@ -127,7 +141,7 @@ export async function authRequest(action: string, body: unknown) {
       signal: AbortSignal.timeout(15000),
     },
   );
-  const d = (await r.json()) as any;
+  const d = (await r.json()) as AuthResult & GoogleError;
   if (!r.ok) {
     if (
       d.error?.message?.includes("CONFIGURATION_NOT_FOUND") ||
@@ -139,10 +153,14 @@ export async function authRequest(action: string, body: unknown) {
   return d;
 }
 export async function createAuth(email: string, password: string) {
-  return google("https://identitytoolkit.googleapis.com/v1/projects/" + project() + "/accounts", "POST", {
-    email,
-    password,
-  });
+  return google<{localId: string}>(
+    "https://identitytoolkit.googleapis.com/v1/projects/" + project() + "/accounts",
+    "POST",
+    {
+      email,
+      password,
+    },
+  );
 }
 export async function adminAuth(action: string, body: unknown) {
   return google(
@@ -163,7 +181,10 @@ export function cookies(req: Request) {
   );
 }
 export async function profileFor(uid: string): Promise<Profile> {
-  const [p, owner] = await Promise.all([readDoc("users/" + uid), readDoc("system/owner")]);
+  const [p, owner] = await Promise.all([
+    readDoc<Profile>("users/" + uid),
+    readDoc<{uid: string}>("system/owner"),
+  ]);
   if (!p || p.value.disabled) throw new ApiError(403, "Esta conta não tem acesso à administração.");
   return {...p.value, uid, owner: owner?.value.uid === uid};
 }
@@ -184,10 +205,10 @@ export async function setupAvailable(req: Request) {
 export type Session = {user: Profile; tokens?: {idToken: string; refreshToken: string}};
 export async function session(req: Request): Promise<Session> {
   const c = cookies(req);
-  let token = c.malta_id,
-    tokens: Session["tokens"];
+  const token = c.malta_id;
+  let tokens: Session["tokens"];
   if (!token && !c.malta_refresh) throw new ApiError(401, "Inicia sessão para continuar.");
-  let data: any;
+  let data: AuthResult;
   try {
     if (!token) throw Error();
     data = await authRequest("lookup", {idToken: token});
@@ -202,7 +223,7 @@ export async function session(req: Request): Promise<Session> {
         signal: AbortSignal.timeout(15000),
       },
     );
-    const d = (await r.json()) as any;
+    const d = (await r.json()) as {id_token: string; refresh_token: string};
     if (!r.ok) throw new ApiError(401, "A sessão expirou. Inicia sessão novamente.");
     tokens = {idToken: d.id_token, refreshToken: d.refresh_token};
     data = await authRequest("lookup", {idToken: d.id_token});

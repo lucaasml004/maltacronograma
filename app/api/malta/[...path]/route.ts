@@ -16,7 +16,7 @@
   setupAvailable,
   writeDoc,
 } from "../../../../lib/server/firebase";
-import {largeTimes as big} from "../../../../lib/schedule";
+import {largeTimes as big, type AgendaEntry} from "../../../../lib/schedule";
 import {
   dateValue,
   emailValue,
@@ -49,20 +49,28 @@ function rateLimit(req: Request, email: string) {
     until: old && old.until > Date.now() ? old.until : Date.now() + 900000,
   });
 }
-const dayCache = new Map<string, {until: number; entries: any[]; version: string}>();
+type StoredEntry = AgendaEntry & {updatedBy?: string; updatedAt?: string};
+type Body = Record<string, unknown>;
+type Change = {entry?: unknown; version?: unknown; remove?: unknown};
+const dayCache = new Map<string, {until: number; entries: AgendaEntry[]; version: string}>();
 // Resposta pública: sem updatedBy/updatedAt (não expor quem editou).
-const publicEntry = ({updatedBy, updatedAt, ...e}: any) => e;
+function publicEntry(e: StoredEntry): AgendaEntry {
+  const copy = {...e};
+  delete copy.updatedBy;
+  delete copy.updatedAt;
+  return copy;
+}
 async function loadDay(date: string, fresh = false) {
   const hit = dayCache.get(date);
   if (!fresh && hit && hit.until > Date.now()) return hit;
-  const entries = (await listDocs("days/" + date + "/entries")).map((d: any) =>
+  const entries = (await listDocs<StoredEntry>("days/" + date + "/entries")).map((d) =>
     publicEntry({...d.value, version: d.version}),
   );
   const version =
     entries.length +
     ":" +
     (entries
-      .map((e: any) => e.version)
+      .map((e) => e.version || "")
       .sort()
       .pop() || "");
   if (dayCache.size > 200) dayCache.clear();
@@ -72,7 +80,7 @@ async function loadDay(date: string, fresh = false) {
 }
 const LIMIT = 5000000;
 // Lê o corpo com limite real de bytes (Content-Length pode faltar, ex.: chunked).
-async function readBody(req: Request, max: number) {
+async function readBody(req: Request, max: number): Promise<Body> {
   if (Number(req.headers.get("content-length") || 0) > max)
     throw new ApiError(413, "O pedido excede o limite permitido.");
   const reader = req.body?.getReader();
@@ -135,7 +143,7 @@ async function handle(req: Request) {
     if (method === "POST" && action === "logout") return response(req, {ok: true}, 200, null);
     const open = method === "POST" && (action === "setup" || action === "login");
     const s0 = open ? null : await session(req);
-    const body: any = method === "GET" ? {} : await readBody(req, open ? 4096 : LIMIT);
+    const body: Body = method === "GET" ? {} : await readBody(req, open ? 4096 : LIMIT);
     if (method === "POST" && action === "setup") {
       if (!(await setupAvailable(req)) || !localSetup(req))
         throw new ApiError(403, "A configuração inicial não está disponível.");
@@ -144,7 +152,7 @@ async function handle(req: Request) {
       rateLimit(req, email);
       if (email !== setting("FIREBASE_OWNER_EMAIL").trim().toLowerCase())
         throw new ApiError(403, "Usa o e-mail definido para o administrador principal.");
-      let created: any;
+      let created: {localId: string};
       try {
         created = await createAuth(email, password);
       } catch (e) {
@@ -180,10 +188,11 @@ async function handle(req: Request) {
         throw new ApiError(403, "Sem permissão para gerir nomes de eventos.");
       if (method === "GET") {
         const items = await listDocs("catalog");
-        return response(req, {items: items.map((d: any) => d.value)}, 200, s.tokens);
+        return response(req, {items: items.map((d) => d.value)}, 200, s.tokens);
       }
       if (method === "POST") {
-        if (!["event", "large", "party"].includes(body.kind)) throw new ApiError(400, "Categoria inválida.");
+        if (typeof body.kind !== "string" || !["event", "large", "party"].includes(body.kind))
+          throw new ApiError(400, "Categoria inválida.");
         const item = await catalogRecord(body.kind, text(body.name));
         await commit([writeDoc("catalog/" + item.id, item)]);
         return response(req, {item}, 201, s.tokens);
@@ -208,7 +217,7 @@ async function handle(req: Request) {
         const users = await listDocs("users");
         return response(
           req,
-          {users: users.map((d: any) => ({...d.value, owner: d.value.uid === s.user.uid}))},
+          {users: users.map((d) => ({...d.value, owner: d.value.uid === s.user.uid}))},
           200,
           s.tokens,
         );
@@ -275,12 +284,12 @@ async function handle(req: Request) {
       if (!Array.isArray(body.changes) || body.changes.length > 60)
         throw new ApiError(400, "Pedido de alterações inválido.");
       const seen = new Set<string>();
-      const catalogWrites = new Map<string, any>();
+      const catalogWrites = new Map<string, ReturnType<typeof writeDoc>>();
       const writes = [];
       // Só cria nomes novos: reescrever um existente reativava nomes desativados no catálogo.
-      const known = new Set((await listDocs("catalog")).map((d: any) => d.value.id));
-      for (const change of body.changes) {
-        const e = change.entry;
+      const known = new Set((await listDocs("catalog")).map((d) => d.value.id));
+      for (const change of body.changes as Change[]) {
+        const e = (change.entry && typeof change.entry === "object" ? change.entry : {}) as Body;
         const validated = change.remove
           ? validateEntry(
               {
@@ -305,13 +314,16 @@ async function handle(req: Request) {
         const path = "days/" + date + "/entries/" + id;
         if (change.remove) {
           if (!change.version) throw new ApiError(400, "Não é possível remover um registo sem versão.");
-          writes.push({delete: docRoot() + "/" + path, currentDocument: {updateTime: change.version}});
+          writes.push({
+            delete: docRoot() + "/" + path,
+            currentDocument: {updateTime: change.version as string},
+          });
         } else {
           writes.push(
             writeDoc(
               path,
               {...validated, updatedBy: s.user.uid, updatedAt: new Date().toISOString()},
-              change.version,
+              change.version as string | null,
             ),
           );
           if (validated.kind !== "raid") {

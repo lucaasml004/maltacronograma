@@ -13,6 +13,14 @@ const eslintConfig = defineConfig([
     "outputs/**",
     "work/**",
   ]),
+  {
+    rules: {
+      // Corre em Cloudflare Workers sem otimizador de imagens do Next; as imagens já estão em WebP no tamanho real.
+      "@next/next/no-img-element": "off",
+      // As fontes vivem em public/fonts com preload no layout; não passam pelo bundler.
+      "@next/next/no-css-tags": "off",
+    },
+  },
 ]);
 
 export default eslintConfig;

@@ -1,5 +1,6 @@
 ﻿"use client";
 import {useCallback, useEffect, useRef, useState} from "react";
+import Link from "next/link";
 import MaltaScene from "./malta-scene";
 import Modal from "./modal";
 import {exportAgenda} from "../lib/export-agenda";
@@ -143,13 +144,14 @@ export default function AgendaClient() {
     }, 60000);
     return () => clearInterval(t);
   }, [date, dirty]);
+  // O catálogo só é carregado (e só aparece) para quem gere eventos.
+  const canCatalog = !!user && (!!user.owner || user.events);
   useEffect(() => {
-    if (user && (user.owner || user.events))
-      api("catalog")
-        .then((d) => setCatalog(d.items))
-        .catch((e) => setMessage(e.message));
-    else setCatalog([]);
-  }, [user]);
+    if (!canCatalog) return;
+    api("catalog")
+      .then((d) => setCatalog(d.items))
+      .catch((e) => setMessage(e.message));
+  }, [canCatalog]);
   // Atualização em direto: só descarrega o dia quando mudou (since) e pára com o separador escondido.
   useEffect(() => {
     if (!date || dirty) return;
@@ -216,7 +218,7 @@ export default function AgendaClient() {
     setConflict(false);
     try {
       const previous: Entry[] = JSON.parse(savedSnapshot);
-      const changes: any[] = [];
+      const changes: {entry: Entry; version?: string | null; remove?: boolean}[] = [];
       for (const e of entries) {
         const old = previous.find((x) => entryKey(x) === entryKey(e));
         if (JSON.stringify(old) !== JSON.stringify(e))
@@ -354,12 +356,12 @@ export default function AgendaClient() {
   return (
     <main className={"poster-app " + (admin ? "editing" : "public-view")}>
       <header>
-        <a className="wordmark" href="/" aria-label="Malta Roleplay, início">
+        <Link className="wordmark" href="/" aria-label="Malta Roleplay, início">
           <img src="/malta-symbol.webp" width="128" height="128" alt="" />
           <span className="brand-type">
             MALTA<small>ROLEPLAY</small>
           </span>
-        </a>
+        </Link>
         <nav aria-label="Secções">
           {(
             [

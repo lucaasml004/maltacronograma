@@ -1,6 +1,6 @@
 // Validações dos pedidos à API, sem dependências do Worker (testáveis em Node).
 import {ApiError} from "./errors.ts";
-import {largeTimes as big, dailyTimes, partyTimes, raidTimes} from "../schedule.ts";
+import {largeTimes as big, dailyTimes, partyTimes, raidTimes, type AgendaEntry} from "../schedule.ts";
 const eventTimes = [...dailyTimes, ...big];
 export function dateValue(value: unknown) {
   if (
@@ -28,16 +28,22 @@ export function text(value: unknown, max = 70) {
     throw new ApiError(400, "Preenche todos os campos com valores válidos.");
   return value.trim();
 }
-export const key = (e: any) => e.kind + "_" + e.time.replace(":", "") + "_" + (e.lane || 0);
-export function validateEntry(e: any, date: string) {
-  if (!e || !["event", "party", "raid"].includes(e.kind) || e.date !== date)
+export const key = (e: {kind: string; time: string; lane?: number}) =>
+  e.kind + "_" + e.time.replace(":", "") + "_" + (e.lane || 0);
+export function validateEntry(input: unknown, date: string): AgendaEntry {
+  const e = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  if (typeof e.kind !== "string" || !["event", "party", "raid"].includes(e.kind) || e.date !== date)
     throw new ApiError(400, "Evento inválido.");
-  if (!(e.kind === "event" ? eventTimes : e.kind === "party" ? partyTimes : raidTimes).includes(e.time))
+  if (
+    typeof e.time !== "string" ||
+    !(e.kind === "event" ? eventTimes : e.kind === "party" ? partyTimes : raidTimes).includes(e.time)
+  )
     throw new ApiError(400, "Horário inválido.");
-  const lane = e.lane || 0;
-  if (![0, 1].includes(lane) || (e.kind !== "raid" && lane !== 0)) throw new ApiError(400, "Vaga inválida.");
-  const result: any = {
-    id: key(e),
+  const lane = e.lane ?? 0;
+  if (lane !== 0 && lane !== 1) throw new ApiError(400, "Vaga inválida.");
+  if (e.kind !== "raid" && lane !== 0) throw new ApiError(400, "Vaga inválida.");
+  const result: AgendaEntry = {
+    id: key({kind: e.kind, time: e.time, lane}),
     date,
     kind: e.kind,
     time: e.time,
