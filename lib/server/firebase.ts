@@ -37,7 +37,7 @@ export const docUrl=(path:string)=>"https://firestore.googleapis.com/v1/"+docRoo
 export async function readDoc(path:string){const d=await google(docUrl(path),"GET",undefined,true);return d?{value:JSON.parse(d.fields.json.stringValue),version:d.updateTime}:null}
 export function writeDoc(path:string,value:unknown,version?:string|null){return {update:{name:docRoot()+"/"+path,fields:{json:{stringValue:JSON.stringify(value)}}},...(version===undefined?{}:{currentDocument:version?{updateTime:version}:{exists:false}})}}
 export async function commit(writes:unknown[]){if(writes.length)await google("https://firestore.googleapis.com/v1/"+docRoot()+":commit","POST",{writes})}
-export async function listDocs(collection:string){const d=await google(docUrl(collection)+"?pageSize=1000");if(d.nextPageToken)throw new ApiError(503,"A coleção excedeu o limite de leitura.");return (d.documents||[]).map((x:any)=>({value:JSON.parse(x.fields.json.stringValue),version:x.updateTime}))}
+export async function listDocs(collection:string){const docs:any[]=[];let token="";do{const d=await google(docUrl(collection)+"?pageSize=1000"+(token?"&pageToken="+encodeURIComponent(token):""));docs.push(...(d.documents||[]));token=d.nextPageToken||""}while(token&&docs.length<20000);return docs.map((x:any)=>({value:JSON.parse(x.fields.json.stringValue),version:x.updateTime}))}
 export async function authRequest(action:string,body:unknown){const key=setting("FIREBASE_API_KEY");if(!key)throw new ApiError(503,"Configuração do login em falta.");const r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:"+action+"?key="+encodeURIComponent(key),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});const d=await r.json() as any;if(!r.ok){if(d.error?.message?.includes("CONFIGURATION_NOT_FOUND")||d.error?.message?.includes("OPERATION_NOT_ALLOWED"))throw new ApiError(503,"Ativa E-mail/palavra-passe no Firebase Authentication.");throw new ApiError(401,"E-mail ou palavra-passe inválidos, ou conta desativada.")}return d}
 export async function createAuth(email:string,password:string){return google("https://identitytoolkit.googleapis.com/v1/projects/"+project()+"/accounts","POST",{email,password})}
 export async function adminAuth(action:string,body:unknown){return google("https://identitytoolkit.googleapis.com/v1/projects/"+project()+"/accounts:"+action,"POST",body)}
@@ -65,7 +65,7 @@ export async function session(req:Request):Promise<Session>{
 }
 export function response(req:Request,data:unknown,status=200,tokens?:Session["tokens"]|null){
  const headers=new Headers({"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"});
- const secure=new URL(req.url).protocol==="https:"?"; Secure":"";
+ const u=new URL(req.url);const secure=u.protocol==="https:"||!["localhost","127.0.0.1"].includes(u.hostname)?"; Secure":"";
  if(tokens!==undefined){for(const [name,value,maxAge] of [["malta_id",tokens?.idToken||"",tokens?3600:0],["malta_refresh",tokens?.refreshToken||"",tokens?604800:0]])headers.append("Set-Cookie",`${name}=${value}; HttpOnly; SameSite=Strict; Path=/; Max-Age=${maxAge}${secure}`)}
  return new Response(JSON.stringify(data),{status,headers});
 }
