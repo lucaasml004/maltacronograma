@@ -437,7 +437,7 @@ Tarefa em curso:
   Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
 
 Ficheiros/áreas reservados:
-  coodernação.txt — Codex desta conversa: registo na secção 12 e checklist final na secção 13.
+  Ver reservas ativas nos registos abaixo; JOAO-ENTREGA-1 mantém-se reservada.
 
 Última entrega:
   Base do site, identidade 3D, Firebase, catálogo, sugestões e API de acessos.
@@ -521,13 +521,143 @@ REGISTO DE TAREFA — PASSAGEM FINAL
   Identificador: PASSAGEM-FINAL-CODEX
   Data: 09/12/2026
   Responsável: Codex desta conversa.
-  Estado: EM CURSO.
+  Estado: CONCLUÍDA.
   Objetivo: reunir todas as pendências e preparar uma passagem final.
   Branch: main, apenas documentação.
   Ficheiros/áreas: coodernação.txt, registo na secção 12 e checklist 13.
   Limites: não assumir código, tarefas ou ficheiros do colega.
-  Próximo passo: publicar este registo antes de redigir a checklist.
+  Resultado: checklist final publicada na secção 13, com o PR #1 e
+    a reserva JOAO-ENTREGA-1 preservados.
+  Validação: leitura de main e do PR #1; revisão documental e verificação
+    de segredos no staging. Nenhum código da aplicação alterado.
+  Reserva desta tarefa: libertada.
+  Próximo passo: dono e João seguem a sequência da secção 13.
 
+
+13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
+
+ESTADO MAIS RECENTE
+- O código da aplicação está na main do repositório privado.
+- O registo do João entrou em main no commit 2927ff6.
+- O PR #1 está aberto e ainda não foi integrado por esta conversa.
+- Esta atualização é apenas documentação; não foram assumidas tarefas
+  nem alterados ficheiros de aplicação reservados pelo João.
+- Firestore já foi validado com operações reais e limpeza dos dados de teste.
+- Authentication e conta principal continuam por confirmar no serviço real.
+
+O JOÃO JÁ ENTREGOU NO PR #1 (AINDA A REVER/INTEGRAR)
+https://github.com/lucaasml004/maltacronograma/pull/1
+Branch: feat/revisao-p3-catalogo.
+Segundo os registos dele e o diff consultado:
+- Guardar agenda sem reativar nomes desativados do catálogo.
+- Ajustes na transição do topo da exportação PNG.
+- Corrigir eventos grandes com nome e sem imagem: não mostrar
+  "Por anunciar" por cima de um evento já anunciado.
+- Escape para fechar janelas, foco inicial e identificação do diálogo.
+- Mensagens legíveis quando o servidor devolve respostas que não são JSON.
+- Testes de compilação/TypeScript e verificações de layout/PNG reportados.
+Estas correções ainda não devem ser apresentadas como integradas na main.
+Não refazer o trabalho: rever o PR e integrar depois das verificações.
+
+PASSO 1 — DESBLOQUEAR O JOÃO (DONO)
+[ ] Ativar Authentication > E-mail/palavra-passe no Firebase Console.
+[ ] Criar a conta principal no localhost com o e-mail autorizado.
+[ ] Confirmar que consegue iniciar sessão e abrir Gerir acessos.
+[ ] Providenciar ao João o acesso autorizado ao Firebase e a configuração
+    local por canal privado. O .dev.vars não vem no git pull: está ignorado.
+[ ] Confirmar o nível de acesso pedido para o colega no GitHub, no Firebase
+    e no painel do site. Acesso a código não equivale a ser administrador
+    do projeto Firebase nem administrador principal da aplicação.
+[ ] Avisar o João de que os bloqueios foram resolvidos, sem publicar segredos.
+
+PASSO 2 — REVER/INTEGRAR O PR #1
+[ ] Ler as alterações e os testes do PR.
+[ ] Confirmar que preserva os modelos, as permissões e os dados.
+[ ] Integrar o PR antes de iniciar DONO-2/DONO-3 nos mesmos ficheiros.
+[ ] Fazer pull nos dois ambientes depois da integração.
+Não foi feito merge nesta passagem; não tratar a leitura do PR como aprovação.
+
+PASSO 3 — JOÃO: ENTREGA 1 RESERVADA
+[ ] Validar criação da conta principal e bloqueio de uma segunda configuração.
+[ ] Validar login, logout e renovação de sessão.
+[ ] Criar utilizadores só de eventos, só de assaltos e com ambos os acessos.
+[ ] Verificar que o servidor rejeita alterações fora das permissões.
+[ ] Testar desativação/reativação e acesso com sessões já existentes.
+[ ] Correr os testes autenticados e corrigir falhas.
+Reserva do João: lib/server/firebase.ts, components/access-panel.tsx,
+tests/firebase-roles.test.mjs. Não assumir estes ficheiros enquanto a
+reserva não for libertada ou a divisão não for combinada.
+
+PASSO 4 — AGENDA COMPLETA COM FIREBASE REAL
+[ ] Criar, editar e remover eventos diários, grandes e festas pelo site.
+[ ] Adicionar/trocar imagens dos eventos grandes e testar os limites.
+[ ] Guardar alterações e confirmar a agenda noutra sessão/dispositivo.
+[ ] Confirmar entradas automáticas no catálogo e autocomplete.
+[ ] Confirmar que nomes desativados continuam desativados após guardar.
+[ ] Gerar sugestões só para vazios e também substituindo eventos/festas.
+[ ] Confirmar ausência de nomes repetidos e horários vazios quando faltam nomes.
+[ ] Confirmar que nenhum assalto é alterado pelas sugestões.
+[ ] Preencher as duas vagas de confrontos e validar facções, local e rádio.
+[ ] Testar falhas de rede e duas pessoas a editar em simultâneo.
+
+PASSO 5 — TAREFAS LIVRES PROPOSTAS PELO JOÃO
+Reservar individualmente na secção 12 antes de implementar.
+
+DONO-2: reduzir o peso das atualizações públicas.
+- Evitar descarregar o dia inteiro e todas as imagens base64 a cada 30 s.
+- Pedir apenas o que mudou, mantendo a vista atualizada.
+- Rever components/agenda-client.tsx e GET agenda em route.ts.
+- Testar que mudanças chegam à vista pública e dados inalterados não
+  voltam a transferir todas as imagens.
+
+DONO-3: resolver conflitos sem perder o rascunho.
+- Oferecer "Atualizar e manter as minhas alterações" após erro 409.
+- Carregar a base atual e reaplicar o rascunho.
+- Mostrar os horários com alterações concorrentes e permitir decidir.
+- Não sobrescrever silenciosamente o trabalho do outro administrador.
+- Rever saveAll em components/agenda-client.tsx.
+- Testar eventos, festas, confrontos e remoções em conflito.
+
+DONO-4: revisão visual humana.
+- Vista pública e edição em computador e telemóvel.
+- 3D real, desempenho/GPU e alternativa sem WebGL.
+- Fontes, contraste, teclado, foco e movimento reduzido.
+- PNG das duas abas: 1920 x 1080, com nomes longos, imagens,
+  todos os horários ocupados e dias vazios.
+- Registar os ajustes pedidos pelo dono antes de os implementar.
+
+PASSO 6 — VALIDAÇÃO FINAL E PUBLICAÇÃO
+[ ] TypeScript, compilação e testes aplicáveis passam.
+[ ] Testes Firestore reais e autenticados passam num ambiente autorizado.
+[ ] Confirmar que os registos temporários dos testes foram removidos.
+[ ] Escolher/configurar o alojamento de produção com o dono.
+[ ] Configurar segredos fora do Git e usar HTTPS.
+[ ] Manter a configuração inicial principal indisponível ao público.
+[ ] Validar cookies, permissões e controlo de origem no endereço publicado.
+[ ] Validar agenda e exportação no endereço real.
+[ ] Confirmar persistência após reiniciar e acesso de outro dispositivo.
+[ ] Publicar a agenda para consulta de todos e entregar o URL ao dono.
+Ainda não existe publicação pública confirmada nesta passagem.
+
+COMANDOS ÚTEIS
+  npm ci
+  npm run dev -- --host 127.0.0.1 --port 3000
+  node node_modules/typescript/bin/tsc --noEmit --incremental false
+  node --test tests/suggestions.test.mjs tests/access.test.mjs
+  node scripts/test-database.mjs
+  npm run build
+  npm run preview
+
+Os testes de acesso exigem localhost ativo e .dev.vars configurado.
+Os testes autenticados exigem Authentication ativo:
+  PowerShell: $env:FIREBASE_INTEGRATION_TESTS = '1'
+  node --test tests/firebase-roles.test.mjs
+
+REGRA PARA CONTINUAR SEM ESTA CONVERSA
+Fazer pull, ler secções 11/12/13, reservar uma tarefa livre na main e fazer
+push antes de implementar. Ao terminar, registar resultados, libertar só
+a própria reserva e fazer push. Não modificar ficheiros reservados pelo
+outro. Não colocar palavras-passe, tokens nem chaves neste documento.
 
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
