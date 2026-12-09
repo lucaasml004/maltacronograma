@@ -1,4 +1,4 @@
-﻿COODERNAÇÃO — MALTA CRONOGRAMA
+COODERNAÇÃO — MALTA CRONOGRAMA
 Passagem de trabalho e coordenação entre colaboradores
 Atualizado em: 09/12/2026
 ====================================================
@@ -584,6 +584,25 @@ REGISTO DE TAREFA — PASSAGEM FINAL
   Próximo passo: dono e João seguem a sequência da secção 13.
 
 
+REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
+  Identificador: DELEGACAO-TOTAL-JOAO
+  Data: 09/12/2026
+  Responsável: João (colega) + Claude Code, por pedido explícito do dono.
+  Estado: RESERVADA; aguarda configuração privada e acesso autorizado.
+  Objetivo: assumir e concluir todas as pendências listadas na secção 13,
+    incluindo a entrega 1 já reservada, otimização das atualizações,
+    recuperação de conflitos, validação visual, validação final e publicação.
+  Áreas/ficheiros reservados ao mesmo responsável:
+    lib/server/firebase.ts; components/access-panel.tsx;
+    tests/firebase-roles.test.mjs; components/agenda-client.tsx;
+    app/api/malta/[...path]/route.ts; lib/export-agenda.ts;
+    testes aplicáveis e configuração de publicação.
+  Dependências externas: o dono envia .dev.vars por canal privado seguro,
+    fornece os acessos Firebase/GitHub necessários e ativa/autoriza recursos
+    que só o proprietário consegue gerir. Nunca adicionar segredos ao Git.
+  Regra: executar por ordem, atualizar este registo e a secção 13, validar,
+    libertar as reservas só ao concluir e fazer push conforme a secção 11.
+  Resultado: pendente.
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
 ESTADO MAIS RECENTE
