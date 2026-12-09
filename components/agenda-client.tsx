@@ -22,12 +22,14 @@ export default function AgendaClient(){
  const [date,setDate]=useState("");const [entries,setEntries]=useState<Entry[]>([]);const [admin,setAdmin]=useState(false);const [edit,setEdit]=useState<Entry|null>(null);const [message,setMessage]=useState("");const [loaded,setLoaded]=useState(false);const [tab,setTab]=useState("schedule");const [busy,setBusy]=useState(false);const [savedSnapshot,setSavedSnapshot]=useState("[]");
  const [user,setUser]=useState<AccessUser|null>(null),[saving,setSaving]=useState(false),[conflict,setConflict]=useState(false),[editError,setEditError]=useState("");
  const [catalog,setCatalog]=useState<CatalogItem[]>([]);
- const version=useRef("");
+ const version=useRef(""),lastToday=useRef("");
  const onUser=useCallback((u:AccessUser|null)=>{setUser(u);if(!u){setAdmin(false);setEdit(null)}},[]);
  const dirty=JSON.stringify(entries)!==savedSnapshot;
  const canEdit=(kind:string)=>!!user&&(!!user.owner||(kind==="raid"?user.raids:user.events));
  const editable=(kind:string)=>admin&&loaded&&!saving&&canEdit(kind);
- useEffect(()=>{setDate(today())},[]);
+ useEffect(()=>{lastToday.current=today();setDate(lastToday.current)},[]);
+ // À meia-noite (hora de Portugal) quem estava a ver "hoje" passa para o novo dia; quem escolheu outra data fica onde está.
+ useEffect(()=>{if(!date||dirty)return;const t=setInterval(()=>{const now=today();if(now!==lastToday.current&&date===lastToday.current){version.current="";setLoaded(false);setDate(now)}lastToday.current=now},60000);return()=>clearInterval(t)},[date,dirty]);
  useEffect(()=>{if(user&&(user.owner||user.events))api("catalog").then(d=>setCatalog(d.items)).catch(e=>setMessage(e.message));else setCatalog([])},[user]);
  // Atualização em direto: só descarrega o dia quando mudou (since) e pára com o separador escondido.
  useEffect(()=>{if(!date||dirty)return;let stopped=false;
