@@ -629,10 +629,14 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
      template (precisa do OK do João para apagar ficheiros), revisão visual
      humana (DONO-4), alojamento e publicação.
   Reservas: libertadas (PR #2 integrado na main, 09/12/2026).
-  EM CURSO (09/12/2026, branch chore/remover-template, pedido do João):
-    apagar código e dependências do template que a app não usa
-    (components/ui, db, drizzle, examples, hooks, chatgpt-auth, utils...).
-    Reservados: package.json, package-lock.json, eslint.config.mjs.
+  CONCLUÍDO (09/12/2026, PR #3, pedido do João): removido o código e
+    21 dependências do template (CSS 126 KB -> 37 KB); mantida a
+    infraestrutura de conectores (Worker/alojamento). Testes: build, tsc,
+    17/17, autenticados 2/2. Reservas libertadas.
+    PR #4 aberto: verificação de segredos corrigida (ficheiros apagados)
+    e passa a detetar chaves AIza.
+    ATENÇÃO: há um assalto de teste na agenda real de 09/12/2026
+    ("A MAE DO TIBAS vs O PAI DO TIBAS"); apagar antes de publicar.
 
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
