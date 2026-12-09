@@ -648,10 +648,9 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
     Reserva total libertada. Fazer pull antes de editar (a formatação
     mexeu em quase todos os ficheiros).
     Novas regras: correr "npm run format" antes de commit; lint deve ficar 0.
-  EM CURSO (09/12/2026, branch feat/imagens-eventos, pedido do João):
-    imagens por defeito dos 4 eventos grandes (site e PNG exportado).
-    Reservados: public/eventos/, components/agenda-client.tsx,
-    lib/export-agenda.ts, lib/schedule.ts, app/globals.css.
+  CONCLUÍDO (09/12/2026, PR #7, à espera de merge): imagens por defeito
+    dos 4 eventos grandes (public/eventos/), no site e no PNG. Reservas
+    libertadas após o merge.
     ATENÇÃO: há um assalto de teste na agenda real de 09/12/2026
     ("A MAE DO TIBAS vs O PAI DO TIBAS"); apagar antes de publicar.
 
