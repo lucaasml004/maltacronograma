@@ -1,5 +1,5 @@
 ﻿import type {AgendaEntry} from "./schedule";
-import {dailyTimes, largeTimes, partyTimes, raidTimes} from "./schedule";
+import {dailyTimes, largeArt, largeTimes, partyTimes, raidTimes} from "./schedule";
 
 export async function exportAgenda({
   entries,
@@ -84,22 +84,19 @@ export async function exportAgenda({
       g.beginPath();
       g.roundRect(x, y, w, h, 12);
       g.clip();
-      if (e?.image) {
-        const image = await load(e.image);
-        const scale = Math.max(w / image.width, h / image.height);
-        g.drawImage(
-          image,
-          x + (w - image.width * scale) / 2,
-          y + (h - image.height * scale) / 2,
-          image.width * scale,
-          image.height * scale,
-        );
-      } else {
-        g.globalAlpha = 0.045;
-        g.drawImage(symbol, x + 85, y + 10, 265, 265);
-        g.globalAlpha = 1;
-        if (!e?.name) text("Por anunciar", x + 140, y + 155, 21, muted);
-      }
+      // Imagem carregada, senão a imagem por defeito do horário (apagada se ainda não há evento).
+      const image = await load(e?.image || largeArt[largeTimes[i]]);
+      const scale = Math.max(w / image.width, h / image.height);
+      g.globalAlpha = e?.name ? 1 : 0.28;
+      g.drawImage(
+        image,
+        x + (w - image.width * scale) / 2,
+        y + (h - image.height * scale) / 2,
+        image.width * scale,
+        image.height * scale,
+      );
+      g.globalAlpha = 1;
+      if (!e?.name) text("Por anunciar", x + 140, y + 155, 21, "#d6cbdc");
       const fade = g.createLinearGradient(0, y + 100, 0, y + h);
       fade.addColorStop(0, "#0000");
       fade.addColorStop(1, "#09090e");

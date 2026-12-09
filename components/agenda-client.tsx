@@ -9,6 +9,7 @@ import {
   type CatalogItem,
   rebaseDraft,
   largeTimes as big,
+  largeArt,
   dailyTimes as eventSlots,
   partyTimes as parties,
   raidTimes as raids,
@@ -577,10 +578,18 @@ export default function AgendaClient() {
                     {e?.image ? (
                       <img className="event-image" src={e.image} alt={e.name} />
                     ) : (
+                      <img
+                        className={"event-image" + (e && loaded ? "" : " idle")}
+                        src={largeArt[time]}
+                        alt=""
+                        decoding="async"
+                      />
+                    )}
+                    {!e?.image && (!e || !loaded) && (
                       <div className="image-placeholder">
                         {!loaded ? (
                           pending
-                        ) : e ? null : can ? (
+                        ) : can ? (
                           <>
                             <ImagePlus size={30} />
                             <span>Carregar imagem</span>

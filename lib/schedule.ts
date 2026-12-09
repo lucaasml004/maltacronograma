@@ -14,6 +14,13 @@
 };
 export type CatalogItem = {id: string; kind: "event" | "large" | "party"; name: string; enabled: boolean};
 export const largeTimes = ["17:00", "19:00", "21:00", "23:30"];
+// Imagem por defeito de cada evento grande (quem edita pode carregar outra, que tem prioridade).
+export const largeArt: Record<string, string> = {
+  "17:00": "/eventos/evento-1700.webp",
+  "19:00": "/eventos/evento-1900.webp",
+  "21:00": "/eventos/evento-2100.webp",
+  "23:30": "/eventos/evento-2330.webp",
+};
 export const dailyTimes = Array.from({length: 14}, (_, i) => String(10 + i).padStart(2, "0") + ":00").filter(
   (t) => !largeTimes.includes(t),
 );
