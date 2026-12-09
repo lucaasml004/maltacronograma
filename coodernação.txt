@@ -602,10 +602,33 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
     que só o proprietário consegue gerir. Nunca adicionar segredos ao Git.
   Regra: executar por ordem, atualizar este registo e a secção 13, validar,
     libertar as reservas só ao concluir e fazer push conforme a secção 11.
-  Resultado: pendente.
-  EM CURSO (09/12/2026, branch feat/auditoria): correções da auditoria
-    geral (segurança, acessibilidade, layout, exportação) e DONO-2/DONO-3,
-    tudo o que não depende do Firebase real.
+  Resultado (09/12/2026, PR #2, branch feat/auditoria):
+   ENTREGA 1 VALIDADA com o Firebase real (.dev.vars recebido; Auth ativo;
+     conta principal já existia; regras Firestore negam acesso direto):
+     - tests/firebase-roles.test.mjs: separação eventos/assaltos/contas no
+       servidor, cookies HttpOnly, persistência, catálogo, 409, desativação.
+     - tests/firebase-session.test.mjs (novo): login, renovação pelo refresh
+       token, logout, setup fechado com principal existente, conta desativada
+       perde a sessão aberta e não volta a entrar.
+     - scripts/test-database.mjs: 4/4. Dados temporários removidos (verificado).
+     FALTA (precisa da palavra-passe do principal, manual): criar/editar/
+       desativar contas pelo painel "Gerir acessos".
+   DONO-2 FEITO: cache de 20 s por dia no servidor + "since" (só descarrega o
+     dia quando mudou) + pausa com o separador escondido.
+   DONO-3 FEITO: após 409, "Atualizar e manter as minhas alterações"
+     (rebaseDraft, com testes); horários mudados por outra pessoa ficam com a
+     versão dela e são listados.
+   AUDITORIA: cabeçalhos de segurança (CSP verificada na build sem violações),
+     sessão antes de ler o corpo + limite real de bytes, limite de login,
+     sem updatedBy público, <dialog> nativo, leitores de ecrã, contraste,
+     texto mínimo, estados de carregamento/erro, PNG corrigido, telemóvel.
+   NOTA: no "npm run preview" o Worker local reinicia em sequências de POST
+     recusados (também acontece na main antiga); o teste de origem falha só
+     aí. Em "npm run dev" passa 6/6.
+   POR FAZER: imagens/fontes otimizadas, npm audit (next), remover código do
+     template (precisa do OK do João para apagar ficheiros), revisão visual
+     humana (DONO-4), alojamento e publicação.
+  Reservas: libertadas após o merge do PR #2.
 
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
