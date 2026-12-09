@@ -435,6 +435,8 @@ Responsável pelo código:
 
 Tarefa em curso:
   Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
+  João: parte sem Firebase concluída na branch feat/revisao-p3-catalogo
+  (ver registo abaixo). A seguir: P1/P2 assim que houver credenciais.
 
 Ficheiros/áreas reservados:
   Ver reservas ativas nos registos abaixo; JOAO-ENTREGA-1 mantém-se reservada.
@@ -445,6 +447,52 @@ Ficheiros/áreas reservados:
 
 Próxima entrega esperada:
   Login principal e permissões reais validados de ponta a ponta.
+
+  Data: 09/12/2026
+  Responsável: João (colega) + Claude Code
+  Branch / PR / commit: feat/revisao-p3-catalogo
+  O que foi alterado:
+   - Regra obrigatória de pull/push em §11.
+   - Guardar a agenda já não reativa nomes desativados no catálogo
+     (só cria nomes novos).
+  Testes e resultado:
+   - tsc OK, testes do gerador 7/7, testes de acesso 5/6 (o que falha é
+     a leitura do Firestore: sem .dev.vars neste PC).
+   - Vista pública vista em headless: desktop 1440 e telemóvel 390,
+     sem overflow horizontal; 3D renderiza. Não substitui revisão humana.
+  Bloqueios: falta .dev.vars (canal privado) e ativar E-mail/palavra-passe
+   no Firebase Authentication. P1 e P2 continuam por validar.
+  Próximo passo: com credenciais, validar P1/P2 e a correção do catálogo
+   contra o Firestore real.
+
+  Data: 09/12/2026 (2.ª entrega)
+  Responsável: João (colega) + Claude Code
+  Branch / PR / commit: feat/revisao-p3-catalogo
+  O que foi alterado:
+   - Exportação PNG: transição suave da faixa MALTA no topo.
+   - Eventos grandes: um evento com nome e sem imagem já não mostra
+     "Por anunciar" (também na vista pública); no modo de edição o texto
+     "Carregar imagem" já não fica por cima do nome.
+   - Escape fecha as janelas de edição, catálogo e conta; o foco vai para
+     o primeiro campo do editor; editor marcado como diálogo.
+   - Respostas do servidor que não são JSON (ex.: 502) mostram uma
+     mensagem clara em vez de um erro técnico.
+  Testes e resultado:
+   - npm run build OK; tsc OK; gerador 7/7; acesso 5/6 (falta Firestore).
+   - PNG gerados no browser real (headless) com dia vazio, todos os horários
+     ocupados, nomes de 70 caracteres e imagens: 1920x1080 e legíveis
+     nas duas abas.
+   - Vista de administrador vista com a API simulada só no browser
+     (desktop 1440, telemóvel 390): sem overflow. Isto é só verificação
+     de layout; NÃO valida login, dados nem permissões.
+  Pendências registadas (não alteradas):
+   - A página pública volta a descarregar o dia inteiro, imagens incluídas,
+     a cada 30 s. Pesa em telemóveis; considerar pedir só se mudou.
+   - Após um conflito 409 a única saída é "Descartar rascunho"; não há
+     forma de manter o rascunho e atualizar a base.
+   - Revisão visual humana (dono) continua por fazer.
+  Bloqueios: os mesmos (.dev.vars e Firebase Authentication).
+  Próximo passo: P1/P2 com credenciais.
 
 Para cada atualização, acrescentar:
   Data:

@@ -1,10 +1,11 @@
 ﻿"use client";
-import {useState} from "react";
+import {useEffect,useState} from "react";
 import {X,BookOpen,Shuffle} from "lucide-react";
 import {api} from "./access-panel";
 import {type AgendaEntry,type CatalogItem,suggestSchedule} from "../lib/schedule";
 export default function CatalogPanel({entries,catalog,date,onCatalog,onSuggest,onMessage,disabled}:{entries:AgendaEntry[];catalog:CatalogItem[];date:string;onCatalog:(items:CatalogItem[])=>void;onSuggest:(items:AgendaEntry[])=>void;onMessage:(message:string)=>void;disabled:boolean}){
  const [show,setShow]=useState(false),[generate,setGenerate]=useState(false),[kind,setKind]=useState("event"),[name,setName]=useState(""),[error,setError]=useState(""),[busy,setBusy]=useState(false),[replace,setReplace]=useState(false);
+ useEffect(()=>{if(!show&&!generate)return;const esc=(e:KeyboardEvent)=>{if(e.key==="Escape"){setShow(false);setGenerate(false)}};window.addEventListener("keydown",esc);return()=>window.removeEventListener("keydown",esc)},[show,generate]);
  const reload=async()=>{const d=await api("catalog");onCatalog(d.items)};
  const add=async(e:React.FormEvent)=>{e.preventDefault();setError("");setBusy(true);try{await api("catalog",{kind,name});setName("");await reload()}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
  const toggle=async(item:CatalogItem)=>{setBusy(true);setError("");try{await api("catalog",{id:item.id,enabled:!item.enabled},"PATCH");await reload()}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
