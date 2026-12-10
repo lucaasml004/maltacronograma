@@ -699,6 +699,23 @@ REGISTO DE TAREFA — CODEX / PEDIDO DO LUCAS (10/12/2026)
     autenticados e revisão visual; sincronizar origem Sites, configurar
     os segredos privados e publicar. A publicação já está autorizada.
 
+REGISTO DE TAREFA — EXPERIÊNCIA 3D MALTA (10/12/2026)
+  Identificador: CODEX-MALTA-IMERSIVO-3D
+  Responsável: Codex desta conversa, pedido direto do dono: "quero BRUTAL".
+  Estado: RESERVADA.
+  Branch: feat/malta-immersive-3d.
+  Objetivo: experiência visual imersiva inspirada no movimento e direção
+    observados na gravação IMG_2593.mov, preservando a identidade Malta.
+  Ficheiros/áreas: components/malta-scene.tsx; components/agenda-client.tsx;
+    components/immersive-intro.tsx; lib/malta-motion.ts; app/immersive.css;
+    app/layout.tsx; componentes visuais adicionais e testes de movimento.
+  Limites: manter permissões, dados Firebase, edição e exportação existentes.
+    Respeitar movimento reduzido e disponibilizar alternativa sem WebGL.
+  Sincronização: main verificada pela integração GitHub (348f4e9).
+    Cópia local limpa com o PR #8. Fluxo Sites/Git por terminal continua
+    sujeito ao bloqueio de rede já documentado; sem alterar proteções.
+  Validação e estado final: preencher ao concluir.
+
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
 CURRENT HANDOFF (09/12/2026)
