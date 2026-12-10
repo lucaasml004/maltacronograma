@@ -741,6 +741,18 @@ REGISTO DE TAREFA — EXPERIÊNCIA 3D MALTA (10/12/2026)
     instalação exata, formatador, validação real e publicação Sites.
     A autorização do dono para integrar/publicar permanece válida.
 
+REGISTO DE TAREFA — PROFUNDIDADE 3D E SOBREPOSIÇÃO (10/12/2026)
+  Identificador: CODEX-3D-PROFUNDIDADE-LAYOUT
+  Responsável: Codex desta conversa, correção pedida pelo dono com screenshot.
+  Estado: RESERVADA.
+  Branch: feat/malta-depth-layout.
+  Objetivo: separar descrição e botão; reforçar volume, reflexos, sombras,
+    perspetiva e movimento real do símbolo, mantendo a leitura.
+  Ficheiros: components/immersive-intro.tsx; components/malta-world.tsx;
+    app/immersive.css; lib/malta-motion.ts; tests/malta-motion.test.mjs.
+  Base remota verificada: 090174232d07668f15174ec1822bf503a851a7bb. Sem mudanças locais pendentes.
+  Resultado e limites: preencher ao terminar.
+
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
 CURRENT HANDOFF (09/12/2026)
