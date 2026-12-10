@@ -766,6 +766,23 @@ REGISTO DE TAREFA — PROFUNDIDADE 3D E SOBREPOSIÇÃO (10/12/2026)
     lançar na própria Cloudflare; conferir destino/configuração antes
     de associar a um alojamento diferente do Sites.
 
+REGISTO DE TAREFA — ACESSOS SIMPLES E PÓDIO ORGs (10/12/2026)
+  Identificador: CODEX-ACESSOS-PODIO-ORGS
+  Responsável: Codex desta conversa, pedido direto do dono.
+  Estado: RESERVADA.
+  Branch: feat/orgs-podium-access.
+  Objetivo: simplificar criação/gestão de e-mails; renomear navegação
+    Rankings para ORGs; adicionar pódio top 3 nas classificações existentes.
+  Ficheiros/áreas: components/access-panel.tsx; novos componentes de gestão
+    de acessos e pódio; components/rankings-panel.tsx;
+    components/agenda-client.tsx; lib/permissions.ts; lib/rankings.ts;
+    lib/malta-motion.ts; app/layout.tsx; CSS relacionado e testes do pódio.
+  Preservar: ORGs gere facções/guerras; Assaltos gere o seu ranking;
+    só o principal gere contas; não adicionar nomes/pontos fictícios.
+  Base remota: a8225ed041f128ca2e9df5967dd3bc2b1c9fc216. Checkout local limpo.
+  Alojamento: integração Cloudflare Workers Builds identificada no GitHub;
+    build de a8225ed concluído com sucesso. URL público ainda por confirmar.
+
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
 CURRENT HANDOFF (09/12/2026)
