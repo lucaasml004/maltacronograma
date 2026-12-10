@@ -373,7 +373,7 @@ export default function AgendaClient() {
             [
               ["schedule", "Cronograma", <CalendarDays key="i" size={17} />],
               ["raids", "Assaltos", <Shield key="i" size={17} />],
-              ["rankings", "Rankings", <Trophy key="i" size={17} />],
+              ["rankings", "ORGs", <Trophy key="i" size={17} />],
             ] as const
           ).map(([id, name, icon]) => (
             <button

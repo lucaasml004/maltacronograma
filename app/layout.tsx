@@ -1,6 +1,7 @@
 ﻿import type {Metadata, Viewport} from "next";
 import "./globals.css";
 import "./immersive.css";
+import "./orgs-access.css";
 import {headers} from "next/headers";
 const title = "Malta Roleplay | Agenda da Cidade",
   description = "Eventos, festas e assaltos da Malta Roleplay. Cronograma diário em hora de Portugal.";
