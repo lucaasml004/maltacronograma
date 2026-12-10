@@ -769,7 +769,7 @@ REGISTO DE TAREFA — PROFUNDIDADE 3D E SOBREPOSIÇÃO (10/12/2026)
 REGISTO DE TAREFA — ACESSOS SIMPLES E PÓDIO ORGs (10/12/2026)
   Identificador: CODEX-ACESSOS-PODIO-ORGS
   Responsável: Codex desta conversa, pedido direto do dono.
-  Estado: RESERVADA.
+  Estado: CONCLUÍDA E INTEGRADA NA MAIN. Reservas desta tarefa libertadas.
   Branch: feat/orgs-podium-access.
   Objetivo: simplificar criação/gestão de e-mails; renomear navegação
     Rankings para ORGs; adicionar pódio top 3 nas classificações existentes.
@@ -782,6 +782,30 @@ REGISTO DE TAREFA — ACESSOS SIMPLES E PÓDIO ORGs (10/12/2026)
   Base remota: a8225ed041f128ca2e9df5967dd3bc2b1c9fc216. Checkout local limpo.
   Alojamento: integração Cloudflare Workers Builds identificada no GitHub;
     build de a8225ed concluído com sucesso. URL público ainda por confirmar.
+
+  Entrega: PR #11 https://github.com/lucaasml004/maltacronograma/pull/11
+    Merge: ff7751675f510522e6a0e5a37b04f9a3ed53c262.
+  Resultado: Gerir acessos abre diretamente o painel; Novo acesso pede
+    e-mail, palavra-passe e cartões de áreas; lista pesquisável e opções
+    de conta recolhidas. Alterações de permissões exigem Guardar acessos.
+    Navegação ORGs com Ranking de Facções, Guerras e Assaltos; pódio com
+    ouro/prata/bronze, empates reais, vagas por conquistar e tabela completa.
+    Só o principal gere contas; separação ORGs/Assaltos mantida no servidor.
+  Ficheiros efetivos: components/access-panel.tsx; access-api.ts;
+    access-manager.tsx; permission-picker.tsx; ranking-podium.tsx;
+    rankings-panel.tsx; agenda-client.tsx; app/layout.tsx; orgs-access.css;
+    lib/rankings.ts; malta-motion.ts; tests/rankings.test.mjs; README.md.
+    lib/permissions.ts não precisou de alterações.
+  Validação: 34 testes independentes passam, incluindo três novos testes
+    do pódio; TypeScript, ESLint, build, diff e staged secrets passam.
+    Preview http://127.0.0.1:5184/ responde 200 com ORGs e novo CSS.
+  Limites: os seis testes HTTP do conjunto completo falharam por dependerem
+    de localhost:3000 inativo; dois testes Firebase autenticados ignorados.
+    Firebase real/revisão visual humana não validados neste ambiente.
+    Prettier indisponível na instalação local; dependências locais existentes
+    foram preservadas. Não houve alteração de dados ou credenciais reais.
+  Publicação: main aciona o Cloudflare Workers Builds existente. Estado
+    desta versão será consultado após este registo; URL público por confirmar.
 
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
