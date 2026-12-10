@@ -702,19 +702,44 @@ REGISTO DE TAREFA — CODEX / PEDIDO DO LUCAS (10/12/2026)
 REGISTO DE TAREFA — EXPERIÊNCIA 3D MALTA (10/12/2026)
   Identificador: CODEX-MALTA-IMERSIVO-3D
   Responsável: Codex desta conversa, pedido direto do dono: "quero BRUTAL".
-  Estado: RESERVADA.
-  Branch: feat/malta-immersive-3d.
-  Objetivo: experiência visual imersiva inspirada no movimento e direção
-    observados na gravação IMG_2593.mov, preservando a identidade Malta.
-  Ficheiros/áreas: components/malta-scene.tsx; components/agenda-client.tsx;
-    components/immersive-intro.tsx; lib/malta-motion.ts; app/immersive.css;
-    app/layout.tsx; componentes visuais adicionais e testes de movimento.
-  Limites: manter permissões, dados Firebase, edição e exportação existentes.
-    Respeitar movimento reduzido e disponibilizar alternativa sem WebGL.
-  Sincronização: main verificada pela integração GitHub (348f4e9).
-    Cópia local limpa com o PR #8. Fluxo Sites/Git por terminal continua
-    sujeito ao bloqueio de rede já documentado; sem alterar proteções.
-  Validação e estado final: preencher ao concluir.
+  Estado: CÓDIGO CONCLUÍDO E INTEGRADO NA MAIN; reservas libertadas.
+  PR: https://github.com/lucaasml004/maltacronograma/pull/9
+  Merge: ec3c7006ea0cbc0222be07da4c868e3520732214
+  Entrega visual:
+  - Abertura em duas cenas com scroll nativo. O símbolo Malta extrudido
+    percorre a composição, gira uma volta completa e reage ao ponteiro.
+  - Materiais metálicos, reflexos de ambiente, halos, iluminação e
+    enquadramento responsivo. A mesma cena muda de atmosfera entre
+    Interação (rosa/vermelho), Assaltos (laranja) e Rankings (violeta).
+  - Títulos grandes com contraste serifado, faixa tipográfica, fecho
+    de marca e hierarquia visual revista nos painéis.
+  - Atalho direto para o conteúdo, preferência por movimento reduzido,
+    botão manual, alternativa vetorial sem WebGL/perda de contexto.
+    Limite de resolução/FPS e pausa fora da abertura/com separador oculto.
+  - APIs, dados, contas, permissões e exportação anteriores preservados.
+    O componente anterior malta-scene.tsx continua disponível; a nova
+    experiência usa malta-world.tsx e immersive-intro.tsx.
+  Ficheiros: app/immersive.css; app/layout.tsx; components/agenda-client.tsx;
+    components/immersive-intro.tsx; components/malta-world.tsx;
+    lib/malta-motion.ts; tests/malta-motion.test.mjs; README.md.
+  Validação: build Vinext OK; TypeScript e ESLint zero; 31/31 testes
+    locais, incluindo trajetória/SSR das três áreas e regressões de
+    permissões/agenda. Página, CSS e módulos da prévia: HTTP 200.
+    Verificação de segredos no staging passou.
+  Prévia: http://127.0.0.1:5184/ (processo local mantido para o dono testar).
+    O dono pediu testar e recebeu o link durante a implementação.
+  Limites: sem revisão visual automatizada de GPU/browser (host de
+    controlo indisponível). Não afirmar aprovação visual pelo dono.
+    Pacotes locais reutilizados (Next 16.3.4; lockfile pede 16.5.1);
+    Prettier/instalação exata indisponíveis por rede, como no PR #8.
+    A extensão do navegador continua a injetar bis_skin_checked no DOM;
+    não foi aplicado suppressHydrationWarning na árvore toda.
+  Publicação: NÃO PUBLICADO. A origem Git Sites continua sem conexão.
+    Firebase também bloqueado por EACCES no processo restrito da prévia;
+    não é uma alteração das permissões nem da palavra-passe do utilizador.
+  Próximo passo: dono testa scroll/mouse/áreas na prévia. Com rede,
+    instalação exata, formatador, validação real e publicação Sites.
+    A autorização do dono para integrar/publicar permanece válida.
 
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
