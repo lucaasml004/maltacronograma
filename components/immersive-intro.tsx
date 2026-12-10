@@ -30,6 +30,12 @@ export default function ImmersiveIntro({area}: {area: MaltaArea}) {
       root.style.setProperty("--first-y", phases.firstY + "px");
       root.style.setProperty("--second-y", phases.secondY + "px");
       root.dataset.chapter = progress < 0.45 ? "arrival" : "story";
+      root.querySelectorAll<HTMLElement>(".scene-story").forEach((story, index) => {
+        const visible = index === 0 ? phases.first > 0.1 : phases.second > 0.1;
+        story.setAttribute("aria-hidden", String(!visible));
+        const link = story.querySelector<HTMLAnchorElement>(".world-enter");
+        if (link) link.tabIndex = visible ? 0 : -1;
+      });
     };
     const queue = () => {if (!frame) frame = requestAnimationFrame(measure);};
     const syncPreference = () => {motion.current.reduced = preference.matches; root.dataset.reduced = String(preference.matches); queue();};
@@ -38,8 +44,13 @@ export default function ImmersiveIntro({area}: {area: MaltaArea}) {
       const rect = root.querySelector(".immersive-stage")!.getBoundingClientRect();
       motion.current.pointerX = Math.max(-1, Math.min(1, (event.clientX - rect.left) / rect.width * 2 - 1));
       motion.current.pointerY = Math.max(-1, Math.min(1, (event.clientY - rect.top) / rect.height * 2 - 1));
+      root.style.setProperty("--pointer-x", String(motion.current.pointerX));
+      root.style.setProperty("--pointer-y", String(motion.current.pointerY));
     };
-    const resetPointer = () => {motion.current.pointerX = 0; motion.current.pointerY = 0;};
+    const resetPointer = () => {
+      motion.current.pointerX = 0; motion.current.pointerY = 0;
+      root.style.setProperty("--pointer-x", "0"); root.style.setProperty("--pointer-y", "0");
+    };
     const resize = new ResizeObserver(queue); resize.observe(root);
     const header = document.querySelector(".immersive-site > header");
     if (header) resize.observe(header);
@@ -55,7 +66,7 @@ export default function ImmersiveIntro({area}: {area: MaltaArea}) {
       root.removeEventListener("pointermove", pointer); root.removeEventListener("pointerleave", resetPointer);
       preference.removeEventListener("change", syncPreference);
     };
-  }, []);
+  }, [area]);
   return (
     <section ref={rootRef} id="malta-intro" className="immersive-intro" data-paused={paused} aria-label="Bem-vindo à Malta">
       <div className="immersive-stage">
@@ -69,15 +80,16 @@ export default function ImmersiveIntro({area}: {area: MaltaArea}) {
           <p className="world-kicker"><span /> {world.label} / Malta Roleplay</p>
           <h1><span>{world.first[0]}</span><span>{world.first[1]}</span><em>{world.flourish}</em></h1>
           <p className="world-description">{world.description}</p>
+          <a className="world-enter" href="#malta-content"><span className="enter-orbit" aria-hidden="true" />{world.action}</a>
         </div>
-        <div className="scene-story scene-story--second" key={area + "second"}>
+        <div className="scene-story scene-story--second" key={area + "second"} aria-hidden="true">
           <p className="world-kicker">A tua cidade. A tua história.</p>
           <h2><span>{world.second[0]}</span><span>{world.second[1]}</span><em>{world.secondFlourish}</em></h2>
           <p className="world-description">{world.secondDescription}</p>
+          <a className="world-enter" href="#malta-content" tabIndex={-1}><span className="enter-orbit" aria-hidden="true" />{world.action}</a>
         </div>
         <div className="world-object-label" aria-hidden="true"><span>IDENTIDADE MALTA</span><i /><span>FEITA PARA A NOSSA HISTÓRIA.</span></div>
         <div className="world-bottomline">
-          <a className="world-enter" href="#malta-content"><span className="enter-orbit" aria-hidden="true" />{world.action}</a>
           <span className="world-scroll" aria-hidden="true"><i /><span>EXPLORA COM O SCROLL</span></span>
           <button type="button" className="motion-toggle" aria-pressed={paused} onClick={() => {
             const next = !paused; motion.current.paused = next; setPaused(next); window.dispatchEvent(new Event("resize"));
