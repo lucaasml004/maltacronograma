@@ -744,14 +744,27 @@ REGISTO DE TAREFA — EXPERIÊNCIA 3D MALTA (10/12/2026)
 REGISTO DE TAREFA — PROFUNDIDADE 3D E SOBREPOSIÇÃO (10/12/2026)
   Identificador: CODEX-3D-PROFUNDIDADE-LAYOUT
   Responsável: Codex desta conversa, correção pedida pelo dono com screenshot.
-  Estado: RESERVADA.
-  Branch: feat/malta-depth-layout.
-  Objetivo: separar descrição e botão; reforçar volume, reflexos, sombras,
-    perspetiva e movimento real do símbolo, mantendo a leitura.
+  Estado: CÓDIGO CONCLUÍDO E INTEGRADO; reservas libertadas.
+  PR: https://github.com/lucaasml004/maltacronograma/pull/10
+  Merge: 0942cbb1786bc7e5b449043a656bcaec43560d95
+  Alterações: botão no fluxo após a descrição em cada cena; tipografia
+    responde à altura da cena e elementos não encolhem sobre o texto.
+    Links da cena invisível ficam fora da navegação por teclado.
+    Símbolo com mais espessura/bisel; sombra física; reflexo planar em
+    desktop; anéis metálicos e elementos orbitais; paralaxe mais marcada.
+    Reflexo opcional de 512 px e resolução limitada para conter o custo.
   Ficheiros: components/immersive-intro.tsx; components/malta-world.tsx;
-    app/immersive.css; lib/malta-motion.ts; tests/malta-motion.test.mjs.
-  Base remota verificada: 090174232d07668f15174ec1822bf503a851a7bb. Sem mudanças locais pendentes.
-  Resultado e limites: preencher ao terminar.
+    app/immersive.css; lib/malta-motion.ts.
+  Validação: TypeScript OK; ESLint zero; 31/31 testes; build OK; página,
+    CSS e módulo 3D HTTP 200; SSR com dois links nas cenas e nenhum no
+    rodapé. Segredos no staging verificados.
+  Prévia atualizada: http://127.0.0.1:5184/
+  Limites: sem revisão visual automatizada de GPU/browser. Mesmos pacotes
+    instalados e restrições de rede dos PRs #8/#9. Firebase segue bloqueado
+    por EACCES no processo restrito; isso não foi alterado por este PR.
+  Publicação: ainda não publicada. Dono pediu agora orientação para
+    lançar na própria Cloudflare; conferir destino/configuração antes
+    de associar a um alojamento diferente do Sites.
 
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
