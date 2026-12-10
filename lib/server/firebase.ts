@@ -1,4 +1,4 @@
-﻿import {env} from "cloudflare:workers";
+import {env} from "cloudflare:workers";
 import {Buffer} from "node:buffer";
 
 type Account = {project_id: string; client_email: string; private_key: string};
@@ -7,6 +7,7 @@ export type Profile = {
   email: string;
   events: boolean;
   raids: boolean;
+  orgs?: boolean;
   disabled: boolean;
   owner?: boolean;
 };
@@ -89,7 +90,7 @@ export async function google<T = Doc>(
       [409, 412].includes(r.status) ||
       ["ABORTED", "FAILED_PRECONDITION", "ALREADY_EXISTS"].includes(data.error?.status || "")
     )
-      throw new ApiError(409, "A agenda foi alterada por outra pessoa. Recarrega os dados antes de guardar.");
+      throw new ApiError(409, "Os dados foram alterados por outra pessoa. Atualiza antes de guardar.");
     if (data.error?.message?.includes("EMAIL_EXISTS"))
       throw new ApiError(409, "Já existe uma conta com este e-mail.");
     if (data.error?.message?.includes("CONFIGURATION_NOT_FOUND"))
@@ -253,3 +254,4 @@ export function response(req: Request, data: unknown, status = 200, tokens?: Ses
   }
   return new Response(JSON.stringify(data), {status, headers});
 }
+

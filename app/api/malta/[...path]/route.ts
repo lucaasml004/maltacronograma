@@ -1,4 +1,4 @@
-﻿import {
+import {
   ApiError,
   adminAuth,
   authRequest,
@@ -17,6 +17,9 @@
   writeDoc,
 } from "../../../../lib/server/firebase";
 import {largeTimes as big, type AgendaEntry} from "../../../../lib/schedule";
+import {hasAccess} from "../../../../lib/permissions";
+import {normalizedFaction} from "../../../../lib/rankings";
+import {accountPermissions, rankingCategory, rankingValues, rankingVersion} from "../../../../lib/server/ranking-validation";
 import {
   dateValue,
   emailValue,
@@ -116,6 +119,13 @@ async function handle(req: Request) {
     const action = new URL(req.url).pathname.split("/api/malta/")[1];
     const method = req.method;
     if (method !== "GET") sameOrigin(req);
+    if (method === "GET" && action === "rankings") {
+      const category = rankingCategory(new URL(req.url).searchParams.get("category"));
+      const rows = await listDocs("rankings/" + category.id + "/factions");
+      return response(req, {rankings: rows.map(({value, version}) => ({
+        id: value.id, faction: value.faction, points: value.points, note: value.note, version,
+      }))});
+    }
     if (method === "GET" && action === "agenda") {
       const params = new URL(req.url).searchParams;
       const day = await loadDay(dateValue(params.get("date")));
@@ -183,8 +193,32 @@ async function handle(req: Request) {
       return response(req, {user}, 200, {idToken: login.idToken, refreshToken: login.refreshToken});
     }
     const s = s0!;
+    if (action === "rankings" && method === "POST") {
+      const category = rankingCategory(body.category);
+      if (!hasAccess(s.user, category.scope))
+        throw new ApiError(403, "Só a equipa de " + category.team + " pode gerir este ranking.");
+      const version = rankingVersion(body.version);
+      let id: string;
+      let values: ReturnType<typeof rankingValues> | undefined;
+      if (body.remove === true) {
+        if (typeof body.id !== "string" || !/^[a-f0-9]{64}$/.test(body.id) || !version)
+          throw new ApiError(400, "Registo do ranking inválido.");
+        id = body.id;
+      } else {
+        values = rankingValues(body);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalizedFaction(values.faction)));
+        id = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      }
+      const path = "rankings/" + category.id + "/factions/" + id;
+      if (body.remove === true) {
+        await commit([{delete: docRoot() + "/" + path, currentDocument: {updateTime: version}}]);
+      } else {
+        await commit([writeDoc(path, {id, ...values!, updatedBy: s.user.uid, updatedAt: new Date().toISOString()}, version)]);
+      }
+      return response(req, {ok: true}, 200, s.tokens);
+    }
     if (action === "catalog") {
-      if (!(s.user.owner || s.user.events))
+      if (!hasAccess(s.user, "events"))
         throw new ApiError(403, "Sem permissão para gerir nomes de eventos.");
       if (method === "GET") {
         const items = await listDocs("catalog");
@@ -225,14 +259,9 @@ async function handle(req: Request) {
       if (method === "POST") {
         const email = emailValue(body.email),
           password = passwordValue(body.password);
-        if (
-          typeof body.events !== "boolean" ||
-          typeof body.raids !== "boolean" ||
-          (!body.events && !body.raids)
-        )
-          throw new ApiError(400, "Seleciona pelo menos uma permissão.");
+        const permissions = accountPermissions(body, true);
         const created = await createAuth(email, password);
-        const user = {uid: created.localId, email, events: body.events, raids: body.raids, disabled: false};
+        const user = {uid: created.localId, email, ...permissions, disabled: false};
         try {
           await commit([writeDoc("users/" + user.uid, user, null)]);
         } catch (e) {
@@ -250,13 +279,10 @@ async function handle(req: Request) {
           throw new ApiError(400, "A conta principal não pode ser alterada aqui.");
         const prior = await readDoc("users/" + body.uid);
         if (!prior) throw new ApiError(404, "Conta não encontrada.");
-        if (
-          typeof body.events !== "boolean" ||
-          typeof body.raids !== "boolean" ||
-          typeof body.disabled !== "boolean"
-        )
+        const permissions = accountPermissions(body);
+        if (typeof body.disabled !== "boolean")
           throw new ApiError(400, "Permissões inválidas.");
-        const user = {...prior.value, events: body.events, raids: body.raids, disabled: body.disabled};
+        const user = {...prior.value, ...permissions, disabled: body.disabled};
         await commit([writeDoc("users/" + body.uid, user, prior.version)]);
         await adminAuth("update", {localId: body.uid, disableUser: body.disabled});
         return response(req, {user}, 200, s.tokens);
@@ -304,7 +330,7 @@ async function handle(req: Request) {
               date,
             )
           : validateEntry(e, date);
-        if (!(s.user.owner || (validated.kind === "raid" ? s.user.raids : s.user.events)))
+        if (!hasAccess(s.user, validated.kind === "raid" ? "raids" : "events"))
           throw new ApiError(403, "A tua conta não tem permissão para alterar esta secção.");
         const id = key(validated);
         if (seen.has(id)) throw new ApiError(400, "Há horários repetidos.");
@@ -348,3 +374,4 @@ async function handle(req: Request) {
 export const GET = handle;
 export const POST = handle;
 export const PATCH = handle;
+

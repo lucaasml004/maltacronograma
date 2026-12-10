@@ -1,4 +1,4 @@
-﻿@import "tailwindcss";
+@import "tailwindcss";
 
 :root {
   --bg: #0b0b10;
@@ -647,6 +647,7 @@ nav button:hover:not(:disabled) {
   text-transform: uppercase;
   overflow-wrap: break-word;
   text-shadow: 0 2px 10px #000b;
+  text-align: center;
 }
 .editing .big-card h4 {
   bottom: 42px;
@@ -657,6 +658,8 @@ nav button:hover:not(:disabled) {
   bottom: 17px;
   font-size: 10px;
   color: #ed9dbb;
+  right: 19px;
+  text-align: center;
 }
 .daily-columns {
   display: grid;
@@ -703,7 +706,8 @@ nav button:hover:not(:disabled) {
   white-space: nowrap;
 }
 .daily-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 53px minmax(0, 1fr) 53px;
   align-items: center;
   justify-content: flex-start;
   gap: 20px;
@@ -754,6 +758,12 @@ nav button:hover:not(:disabled) {
   height: 5px;
   background: #2e263641;
   border-radius: 4px;
+  margin: 0 auto;
+}
+.daily-row .entry-name {
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
 }
 .daily-row .row-action {
   margin-left: auto;
@@ -838,9 +848,13 @@ nav button:hover:not(:disabled) {
   border: 1px solid #473042;
   background: linear-gradient(110deg, #2c172241, #17141e);
   border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 .confrontation-slot h4 {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   justify-content: center;
   gap: 15px;
@@ -856,10 +870,10 @@ nav button:hover:not(:disabled) {
   overflow-wrap: break-word;
 }
 .confrontation-slot h4 > span:first-child {
-  text-align: right;
+  text-align: center;
 }
 .confrontation-slot h4 > span:last-child {
-  text-align: left;
+  text-align: center;
 }
 .confrontation-slot b {
   font:
@@ -879,6 +893,8 @@ nav button:hover:not(:disabled) {
   margin: 0;
   color: #b0a1bc;
   font-size: 12px;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
 }
 .confrontation-slot p > span {
   display: inline-flex;
@@ -2240,3 +2256,30 @@ div.confrontation-slot {
   opacity: 0.28;
   filter: saturate(0.7);
 }
+
+/* Rankings: mesma identidade da agenda, com gestão separada por equipa. */
+.rankings-panel { margin-top: 30px; min-width: 0; }
+.ranking-heading { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.ranking-heading h2 { display: flex; align-items: center; gap: 12px; font-size: clamp(24px, 3vw, 36px); margin: 10px 0; }
+.ranking-heading h2 svg { color: #ff648e; }
+.ranking-heading p { color: #c6bbd1; font-size: 16px; line-height: 1.6; flex: 1 1 260px; }
+.ranking-tabs { display: flex; flex-wrap: wrap; gap: 10px; padding: 22px 0 10px; }
+.ranking-tabs button { padding: 12px 20px; border: 1px solid #554054; border-radius: 8px; background: #211b29; color: #e6deed; font-size: 16px; }
+.ranking-tabs button[aria-pressed="true"] { background: #6a203b; border-color: #ff648e; color: #fff; }
+.ranking-table-wrap { overflow-x: auto; }
+.ranking-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 16px; }
+.ranking-table caption { color: #baafc6; font-size: 14px; padding: 16px 0; text-align: left; line-height: 1.5; }
+.ranking-table th, .ranking-table td { border-bottom: 1px solid #3c3042; padding: 16px 12px; overflow-wrap: anywhere; }
+.ranking-table thead th { color: #f3bed4; background: #2c1722; }
+.ranking-table td:nth-child(3) { color: #ff96b5; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ranking-table td:nth-child(4) { max-width: 400px; min-width: 140px; color: #c6bbd1; font-size: 14px; }
+.rankings-panel .empty-agenda { margin-top: 16px; }
+.permission-options { flex-wrap: wrap; }
+.modal textarea { width: 100%; min-height: 90px; resize: vertical; font: inherit; color: #fff; background: #19141f; border: 1px solid #594158; border-radius: 8px; padding: 12px; }
+@media (max-width: 650px) {
+  .daily-row { grid-template-columns: 50px minmax(0, 1fr) 50px; gap: 8px; }
+  .ranking-table th, .ranking-table td { padding: 12px 8px; }
+  .ranking-heading h2 { font-size: 24px; }
+  .ranking-tabs button { flex: 1 1 auto; padding: 10px 12px; }
+}
+

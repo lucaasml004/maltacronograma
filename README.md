@@ -1,4 +1,4 @@
-﻿# Malta Cronograma
+# Malta Cronograma
 
 Agenda pública da Malta Roleplay, em português de Portugal e no fuso Europe/Lisbon.
 
@@ -7,7 +7,8 @@ Agenda pública da Malta Roleplay, em português de Portugal e no fuso Europe/Li
 - Exportação de cada aba para PNG Full HD (1920 × 1080).
 - Firebase Firestore para agenda, catálogo e permissões.
 - Firebase Authentication para e-mail e palavra-passe.
-- Conta principal gere acessos; contas delegadas podem editar eventos/festas, assaltos, ou ambos.
+- Conta principal gere acessos por e-mail; colaboradores recebem uma ou várias áreas: Interação (eventos/festas), Assaltos (cronograma e ranking) e ORGs (facções e guerras).
+- Rankings públicos de facções, guerras e assaltos, com gestão separada por equipa.
 - Catálogo guarda automaticamente os nomes ao publicar uma agenda.
 - Sugestões aleatórias usam o catálogo e ficam em rascunho até guardar. Não alteram assaltos.
 
@@ -41,6 +42,21 @@ Coleções:
 - system/owner: UID da conta principal.
 - days/{AAAA-MM-DD}/entries/{tipo_hora_vaga}: agenda, imagens e metadados.
 - catalog/{hash}: nomes reutilizáveis de eventos diários, eventos grandes e festas.
+- rankings/{factions|wars|raids}/factions/{hash}: pontuação oficial, observação e metadados privados de atualização.
+
+## Hierarquia e rankings
+
+O administrador principal é o único que cria contas e atribui permissões. No painel **Gerir acessos**, cada e-mail pode receber:
+
+- **Interação:** editar eventos, festas e catálogo de nomes.
+- **Assaltos:** editar o cronograma de assaltos e a classificação dos assaltos.
+- **ORGs:** gerir o ranking de facções e os pontos de guerras. Não concede acesso aos cronogramas nem ao ranking de assaltos.
+
+As permissões são verificadas no servidor em todos os pedidos de escrita. Contas antigas conservam eventos/assaltos; `orgs` ausente equivale a falso. O principal mantém acesso a todas as áreas. Visitantes continuam a consultar agendas e classificações públicas sem editar.
+
+Na aba **Rankings**, a equipa autorizada ativa o modo de edição e adiciona uma facção ou altera o total de pontos e uma observação pública obrigatória. Cada ranking é independente. Pontuações iguais partilham a posição. Nomes iguais com diferenças de maiúsculas ou espaços identificam a mesma facção dentro do ranking. Uma alteração concorrente é recusada; o preenchimento do editor é mantido para consulta antes de reabrir a versão atual.
+
+Não há resultados de exemplo nem pontuação automática: agendar um assalto não conta como vitória. Os totais são introduzidos pela equipa responsável; fórmulas automáticas, temporadas e critérios específicos de pontuação dependem da definição do dono. Os identificadores de quem editou ficam apenas no servidor.
 
 Guardar uma agenda usa um commit atómico com versões dos documentos para detetar edições simultâneas. As imagens dos eventos grandes são comprimidas antes do envio e limitadas para respeitar o limite por documento do Firestore.
 
@@ -49,6 +65,7 @@ Guardar uma agenda usa um commit atómico com versões dos documentos para detet
 - npm test: testes do gerador e da proteção da API; o localhost deve estar ativo para os testes de acesso.
 - node node_modules/typescript/bin/tsc --noEmit --incremental false
 - npm run build
+- node --test tests/rankings.test.mjs tests/rankings-api.test.mjs: regras, separação real dos handlers por equipa, validação, privacidade e conflitos, com Firebase simulado e sem dados reais.
 
 ## Publicação
 
@@ -64,3 +81,4 @@ O servidor de entrada aceita apenas endereços de loopback, encaminha os pedidos
 O cabeçalho inclui uma cena WebGL com Three.js, carregada após a página. O símbolo da Malta tem geometria extrudida, materiais, luzes e órbitas. A imagem original permanece disponível como alternativa se WebGL não funcionar. A animação respeita a preferência por movimento reduzido e pausa fora da área visível.
 
 O comando node scripts/test-database.mjs valida criação, leitura, atualização, conflitos e acesso público usando registos temporários, removidos no final. O Firebase Authentication tem de estar inicializado antes de criar a conta principal.
+
