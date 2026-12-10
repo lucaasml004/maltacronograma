@@ -20,6 +20,8 @@ export default function MaltaWorld({area, motion}: {area: MaltaArea; motion: Ref
         renderer.setClearColor(0x000000, 0);
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
         renderer.toneMappingExposure = 1.18;
+        renderer.shadowMap.enabled = window.innerWidth > 760;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
         renderer.domElement.setAttribute("aria-hidden", "true");
         host.appendChild(renderer.domElement);
         teardown = () => {
@@ -28,6 +30,7 @@ export default function MaltaWorld({area, motion}: {area: MaltaArea; motion: Ref
         };
         const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
         let environment: WebGLRenderTarget | undefined;
+        let reflection: import("three/addons/objects/Reflector.js").Reflector | undefined;
         let compact = window.innerWidth <= 760, inView = true, lastFrame = 0, lastStaticKey = "", recovering = false;
         const model = new THREE.Group(); scene.add(model);
         const shape = new THREE.Shape();
@@ -41,32 +44,46 @@ export default function MaltaWorld({area, motion}: {area: MaltaArea; motion: Ref
         shape.bezierCurveTo(...p(693, 534), ...p(622, 647), ...p(586, 776));
         shape.lineTo(...p(417, 776)); shape.lineTo(...p(479, 479));
         shape.bezierCurveTo(...p(353, 534), ...p(284, 646), ...p(245, 776)); shape.closePath();
-        const geometry = new THREE.ExtrudeGeometry(shape, {depth: 0.68, bevelEnabled: true, bevelSegments: 7,
-          steps: 1, bevelSize: 0.075, bevelThickness: 0.075, curveSegments: 40});
+        const geometry = new THREE.ExtrudeGeometry(shape, {depth: 1.08, bevelEnabled: true, bevelSegments: 8,
+          steps: 1, bevelSize: 0.11, bevelThickness: 0.11, curveSegments: 40});
         geometry.center();
         const face = new THREE.MeshPhysicalMaterial({color: 0xf3eef5, metalness: 0.93, roughness: 0.21,
           clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 1.8});
         const edge = new THREE.MeshPhysicalMaterial({color: 0xff315b, metalness: 0.88, roughness: 0.24,
           clearcoat: 1, emissive: 0x7d082a, emissiveIntensity: 0.18, envMapIntensity: 1.4});
-        const logo = new THREE.Mesh(geometry, [face, edge]); model.add(logo);
+        const logo = new THREE.Mesh(geometry, [face, edge]); logo.castShadow = true; model.add(logo);
         const outlineMaterial = new THREE.LineBasicMaterial({color: 0xffb3ce, transparent: true, opacity: 0.22});
         logo.add(new THREE.LineSegments(new THREE.EdgesGeometry(geometry, 38), outlineMaterial));
         const backplate = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color: 0x390e22, metalness: 0.9, roughness: 0.25}));
         backplate.position.z = -0.18; backplate.scale.setScalar(1.025); model.add(backplate);
         scene.add(new THREE.HemisphereLight(0xfff1ff, 0x180415, 2.4));
         const key = new THREE.SpotLight(0xfff5ef, 160, 40, Math.PI / 3, 0.8, 1.4);
-        key.position.set(-4, 7, 9); scene.add(key);
+        key.position.set(-4, 7, 9); key.castShadow = window.innerWidth > 760;
+        key.shadow.mapSize.set(512, 512); key.shadow.normalBias = 0.04; scene.add(key);
         const rim = new THREE.PointLight(0xff315b, 95, 25, 1.2); rim.position.set(6, 2, 3); scene.add(rim);
         const fill = new THREE.PointLight(0xffb4d7, 65, 20, 1.3); fill.position.set(-5, -1, 5); scene.add(fill);
         const backlight = new THREE.PointLight(0x9a8bff, 70, 25, 1.4); backlight.position.set(2, 4, -4); scene.add(backlight);
         const halo = new THREE.Group(); model.add(halo); halo.position.z = -0.8;
-        const haloMaterial = new THREE.MeshBasicMaterial({color: 0xff5d8a, transparent: true, opacity: 0.52,
-          blending: THREE.AdditiveBlending, depthWrite: false});
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(4.05, 0.012, 8, 180), haloMaterial);
+        const haloMaterial = new THREE.MeshStandardMaterial({color: 0xff5d8a, metalness: 0.9, roughness: 0.18,
+          emissive: 0x7d082a, emissiveIntensity: 0.35});
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(4.05, 0.025, 12, 180), haloMaterial);
         ring.rotation.set(0.55, 0.4, -0.2); halo.add(ring);
         const ring2 = new THREE.Mesh(new THREE.TorusGeometry(4.3, 0.005, 6, 160),
           new THREE.MeshBasicMaterial({color: 0xffd5e7, transparent: true, opacity: 0.25, depthWrite: false}));
         ring2.rotation.set(1.2, -0.4, 0.3); halo.add(ring2);
+        const satellites = new THREE.Group(); model.add(satellites);
+        const crystalGeometry = new THREE.OctahedronGeometry(0.18);
+        const crystalMaterial = new THREE.MeshPhysicalMaterial({color: 0xffcee0, metalness: 0.95,
+          roughness: 0.12, clearcoat: 1, envMapIntensity: 2});
+        for (let i = 0; i < 3; i++) {
+          const crystal = new THREE.Mesh(crystalGeometry, crystalMaterial);
+          const angle = i * Math.PI * 2 / 3;
+          crystal.position.set(Math.cos(angle) * 3.8, Math.sin(angle) * 2.4, i % 2 ? 1.1 : -1.5);
+          crystal.rotation.set(angle, angle * 0.4, 0.3); satellites.add(crystal);
+        }
+        const shadowFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), new THREE.ShadowMaterial({opacity: 0.24}));
+        shadowFloor.rotation.x = -Math.PI / 2; shadowFloor.position.y = -2.72;
+        shadowFloor.receiveShadow = true; scene.add(shadowFloor);
         const dustGeometry = new THREE.BufferGeometry(), positions = new Float32Array(90 * 3);
         for (let i = 0; i < 90; i++) {
           positions[i * 3] = Math.sin(i * 127.1) * 11;
@@ -95,7 +112,7 @@ export default function MaltaWorld({area, motion}: {area: MaltaArea; motion: Ref
           const width = host.clientWidth, height = host.clientHeight;
           if (!width || !height || disposed) return;
           compact = window.innerWidth <= 760;
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.15 : 1.65));
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.15 : 1.5));
           renderer.setSize(width, height); camera.aspect = width / height;
           camera.updateProjectionMatrix(); lastStaticKey = "";
         };
@@ -120,11 +137,12 @@ export default function MaltaWorld({area, motion}: {area: MaltaArea; motion: Ref
           smooth.y += ((staticMode ? 0 : input.pointerY) - smooth.y) * damping;
           const pose = getMaltaPose(smooth.progress, areaRef.current, compact);
           model.position.set(pose.x, pose.y + (staticMode ? 0 : Math.sin(elapsed * 0.8) * 0.075), pose.z);
-          model.rotation.set(pose.rotateX + smooth.y * 0.09, pose.rotateY + smooth.x * 0.17, pose.rotateZ);
+          model.rotation.set(pose.rotateX + smooth.y * 0.14, pose.rotateY + smooth.x * 0.27, pose.rotateZ);
           model.scale.setScalar(pose.scale);
           const framing = Math.max(1, (compact ? 0.48 : 1.5) / camera.aspect);
-          camera.position.set(pose.cameraX + smooth.x * 0.1, pose.cameraY, pose.cameraZ * framing); camera.lookAt(0, compact ? 0.05 : 0, 0);
+          camera.position.set(pose.cameraX + smooth.x * 0.2, pose.cameraY - smooth.y * 0.12, pose.cameraZ * framing); camera.lookAt(0, compact ? 0.05 : 0, 0);
           halo.rotation.set(pose.haloX, pose.haloY, elapsed * 0.055); dust.rotation.y = elapsed * 0.009;
+          satellites.rotation.z = elapsed * 0.075;
           brand.set(maltaWorlds[areaRef.current].accent); light.set(maltaWorlds[areaRef.current].glow);
           const blend = staticMode ? 1 : Math.min(1, delta * 4);
           edge.color.lerp(brand, blend); rim.color.lerp(brand, blend); fill.color.lerp(light, blend);
@@ -142,7 +160,8 @@ export default function MaltaWorld({area, motion}: {area: MaltaArea; motion: Ref
           renderer.domElement.removeEventListener("webglcontextrestored", restoreContext);
           root.classList.remove("scene-ready"); collectResources();
           geometries.forEach((g) => g.dispose()); materials.forEach((m) => m.dispose());
-          shadowTexture.dispose(); environment?.dispose(); renderer.dispose(); renderer.domElement.remove();
+          shadowTexture.dispose(); environment?.dispose(); reflection?.getRenderTarget().dispose();
+          renderer.dispose(); renderer.domElement.remove();
         };
         resize(); renderer.setAnimationLoop(animate); root.classList.add("scene-ready");
         try {
@@ -153,6 +172,18 @@ export default function MaltaWorld({area, motion}: {area: MaltaArea; motion: Ref
             room.dispose(); pmrem.dispose(); lastStaticKey = "";
           }
         } catch { /* Iluminação direta mantém o símbolo disponível. */ }
+        if (!disposed && !compact) {
+          try {
+            const {Reflector} = await import("three/addons/objects/Reflector.js");
+            if (!disposed) {
+              reflection = new Reflector(new THREE.PlaneGeometry(36, 36), {
+                color: 0x21131f, textureWidth: 512, textureHeight: 512, clipBias: 0.003, multisample: 0,
+              });
+              reflection.rotation.x = -Math.PI / 2; reflection.position.y = -2.75;
+              scene.add(reflection); lastStaticKey = "";
+            }
+          } catch { /* A sombra física continua disponível sem o reflexo planar. */ }
+        }
         if (disposed) teardown();
       } catch {teardown(); root.classList.remove("scene-ready");}
     })();

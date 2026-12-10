@@ -42,7 +42,7 @@ export function getMaltaPose(progress: number, area: MaltaArea, compact: boolean
   const tilt = area === "raids" ? 0.12 : area === "rankings" ? -0.1 : 0;
   return {x: compact ? 0 : 3.25 - travel * 6.5, y: compact ? -2.15 : 0.1 + orbit * 0.35,
     z: orbit * 0.8, rotateX: -0.1 + Math.sin(p * Math.PI * 2) * 0.16,
-    rotateY: -0.38 + travel * Math.PI * 2 + tilt, rotateZ: -0.11 + travel * 0.26 + tilt,
+    rotateY: -0.52 + travel * Math.PI * 2 + tilt, rotateZ: -0.11 + travel * 0.26 + tilt,
     scale: compact ? 0.58 : 1.03 + orbit * 0.09, cameraX: compact ? 0 : orbit * 0.4,
     cameraY: compact ? 0.35 : 0.55 + orbit * 0.55, cameraZ: compact ? 14.5 : 14.2 - orbit * 1.1,
     haloX: 0.55 + p * 0.6, haloY: 0.25 + p * 0.9};
