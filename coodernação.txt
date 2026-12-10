@@ -430,23 +430,17 @@ do tempo ou uma reserva antiga como autorização para ocupar trabalho alheio.
 
 12. REGISTO DE PASSAGEM
 
-Responsável pelo código:
-  Colega — preencher nome/identificação.
+Estado atual (10/12/2026; ver passagem final na secção 13):
+  Entrega desta conversa encerrada por pedido do dono; site confirmado
+  por ele como atualizado. Novos pedidos serão feitos posteriormente.
+  PRs #1 a #11 integrados; registos abaixo preservam o histórico.
+  As entregas anteriores do João e desta conversa têm reservas libertadas,
+  conforme os respetivos registos finais; não interpretar estados antigos
+  de bloqueio/reserva como tarefas novas automaticamente atribuídas.
+  Nenhuma nova implementação iniciada nesta passagem.
+  Só retomar após novo pedido, sincronizando main e publicando reserva.
 
-Tarefa em curso:
-  Colega: assumir a implementação das entregas 1, 2 e 3 atribuídas acima.
-  João: parte sem Firebase concluída na branch feat/revisao-p3-catalogo
-  (ver registo abaixo). A seguir: P1/P2 assim que houver credenciais.
-
-Ficheiros/áreas reservados:
-  Ver reservas ativas nos registos abaixo; JOAO-ENTREGA-1 mantém-se reservada.
-
-Última entrega:
-  Base do site, identidade 3D, Firebase, catálogo, sugestões e API de acessos.
-  Conta principal e teste autenticado ainda por confirmar.
-
-Próxima entrega esperada:
-  Login principal e permissões reais validados de ponta a ponta.
+Histórico das entregas (ler sempre o registo final de cada tarefa):
 
   Data: 09/12/2026
   Responsável: João (colega) + Claude Code
@@ -807,140 +801,92 @@ REGISTO DE TAREFA — ACESSOS SIMPLES E PÓDIO ORGs (10/12/2026)
   Publicação: main aciona o Cloudflare Workers Builds existente. Estado
     desta versão será consultado após este registo; URL público por confirmar.
 
-13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
+REGISTO DE TAREFA — HANDOFF E ENCERRAMENTO (10/12/2026)
+  Identificador: CODEX-HANDOFF-FINAL-ORGS.
+  Responsável: Codex desta conversa, pedido direto do dono.
+  Estado: CONCLUÍDA. Entrega encerrada; nenhuma reserva própria ativa.
+  Âmbito: apenas este documento e aviso ao João no PR #11.
+  Resultado: estado de produção, confirmação do dono, entregas,
+    validações/limites e fluxo para futuros pedidos consolidados na secção 13.
+    Resumo atual da secção 12 corrigido; histórico preservado.
+  Aviso: menção a @Papagrande97 na conversa do PR #11 após publicar
+    este handoff. Não interpretar publicação do aviso como leitura/resposta.
+  Próximo passo: aguardar novo pedido do dono, sem iniciar implementação.
 
-CURRENT HANDOFF (09/12/2026)
-All remaining tasks in this section are assigned to Joao + Claude Code under
-DELEGACAO-TOTAL-JOAO in section 12. This assignment supersedes earlier owner/
-free-task wording below. The owner sends the local .dev.vars file privately
-and grants the required authorized access; never commit secrets. Joao handles
-the Firebase Auth/account setup, end-to-end permissions, agenda/catalog tests,
-polling optimization, conflict recovery, human visual review, final validation
-and publication. If an action requires Firebase project-owner permissions,
-Joao asks the owner to perform that specific action or grant suitable access.
-PR #1 has already been merged into main in commit 4cbe4c6.
-ESTADO MAIS RECENTE
-- O código da aplicação está na main do repositório privado.
-- O registo do João entrou em main no commit 2927ff6.
-- O PR #1 está aberto e ainda não foi integrado por esta conversa.
-- Esta atualização é apenas documentação; não foram assumidas tarefas
-  nem alterados ficheiros de aplicação reservados pelo João.
-- Firestore já foi validado com operações reais e limpeza dos dados de teste.
-- Authentication e conta principal continuam por confirmar no serviço real.
+13. PASSAGEM FINAL — ENTREGA ENCERRADA (10/12/2026)
 
-O JOÃO JÁ ENTREGOU NO PR #1 (AINDA A REVER/INTEGRAR)
-https://github.com/lucaasml004/maltacronograma/pull/1
-Branch: feat/revisao-p3-catalogo.
-Segundo os registos dele e o diff consultado:
-- Guardar agenda sem reativar nomes desativados do catálogo.
-- Ajustes na transição do topo da exportação PNG.
-- Corrigir eventos grandes com nome e sem imagem: não mostrar
-  "Por anunciar" por cima de um evento já anunciado.
-- Escape para fechar janelas, foco inicial e identificação do diálogo.
-- Mensagens legíveis quando o servidor devolve respostas que não são JSON.
-- Testes de compilação/TypeScript e verificações de layout/PNG reportados.
-Estas correções ainda não devem ser apresentadas como integradas na main.
-Não refazer o trabalho: rever o PR e integrar depois das verificações.
+PEDIDO ATUAL DO DONO
+O dono confirmou que o site já está atualizado e pediu handoff/aviso ao
+João. Fará novas atualizações posteriormente. Encerrar esta entrega;
+não iniciar novas funcionalidades ou tarefas antigas por iniciativa própria.
 
-PASSO 1 — DESBLOQUEAR O JOÃO (DONO)
-[ ] Ativar Authentication > E-mail/palavra-passe no Firebase Console.
-[ ] Criar a conta principal no localhost com o e-mail autorizado.
-[ ] Confirmar que consegue iniciar sessão e abrir Gerir acessos.
-[ ] Providenciar ao João o acesso autorizado ao Firebase e a configuração
-    local por canal privado. O .dev.vars não vem no git pull: está ignorado.
-[ ] Confirmar o nível de acesso pedido para o colega no GitHub, no Firebase
-    e no painel do site. Acesso a código não equivale a ser administrador
-    do projeto Firebase nem administrador principal da aplicação.
-[ ] Avisar o João de que os bloqueios foram resolvidos, sem publicar segredos.
+BASE E PRODUÇÃO
+- Repositório: https://github.com/lucaasml004/maltacronograma
+- Branch partilhada: main.
+- Código da entrega: PR #11, merge ff7751675f510522e6a0e5a37b04f9a3ed53c262.
+- Revisão publicada e verificada no GitHub:
+  83402b4f2dd3a1802152dd71870f5fbe181144ff.
+- Worker de produção: maltacronograma, Cloudflare Workers Builds.
+- Check Workers Builds: maltacronograma concluído com sucesso em
+  10/12/2026 às 20:15:54 UTC.
+- Versão Cloudflare: 373ec204-daf5-4454-b5ef-64f022548c6d.
+- Build:
+  https://dash.cloudflare.com/a27caf19c1a7be07764779979f385d0e/workers/services/view/maltacronograma/production/builds/876dea35-ca57-4484-a6e7-55ed5a414f00
+- O dono confirmou nesta conversa que o site já estava atualizado.
+  O endereço público não foi fornecido nem inspecionado diretamente
+  por este agente; essa confirmação não equivale a uma auditoria completa.
+- Futuras alterações em main usam a integração de deploy já existente.
+  O projeto do plugin Sites não é o alojamento de produção deste Worker.
 
-PASSO 2 — REVER/INTEGRAR O PR #1
-[ ] Ler as alterações e os testes do PR.
-[ ] Confirmar que preserva os modelos, as permissões e os dados.
-[ ] Integrar o PR antes de iniciar DONO-2/DONO-3 nos mesmos ficheiros.
-[ ] Fazer pull nos dois ambientes depois da integração.
-Não foi feito merge nesta passagem; não tratar a leitura do PR como aprovação.
+O QUE O JOÃO PRECISA DE SABER
+- PRs #1 a #7: entregas anteriores do João integradas. O histórico da
+  secção 12 regista testes reais de Authentication/Firestore; não repetir
+  a antiga checklist de desbloqueio ou tentar integrar novamente o PR #1.
+- PR #8: nomes centrados nos cronogramas e PNG; hierarquia por e-mail;
+  equipa ORGs gere facções/guerras, equipa Assaltos gere cronograma/ranking
+  de assaltos, principal gere contas e tem todas as áreas.
+- PRs #9/#10: abertura 3D imersiva com duas cenas, movimento por scroll,
+  metal/reflexos/profundidade e alternativa com movimento reduzido;
+  botão de explorar colocado abaixo da descrição, sem sobreposição.
+- PR #11: navegação ORGs com Ranking de Facções, Guerras e Assaltos.
+  Pódio top 3 com empates reais e posições por conquistar; tabela mantida.
+  Gerir acessos abre diretamente o painel; Novo acesso tem e-mail,
+  palavra-passe e cartões de áreas; pesquisa e opções por colaborador.
+  Permissões só mudam ao clicar em Guardar acessos.
+- Componentes de acessos separados em access-panel.tsx, access-api.ts,
+  access-manager.tsx e permission-picker.tsx; imports antigos de api/tipos
+  continuam compatíveis por reexport. Não reintroduzir o painel anterior.
+- Pódio: ranking-podium.tsx + podiumGroups em lib/rankings.ts.
+  CSS novo em app/orgs-access.css, importado pelo layout.
+- Preservar permissões também no servidor, posições empatadas,
+  ausência de dados fictícios, controlo de conflitos e exportação PNG.
 
-PASSO 3 — JOÃO: ENTREGA 1 RESERVADA
-[ ] Validar criação da conta principal e bloqueio de uma segunda configuração.
-[ ] Validar login, logout e renovação de sessão.
-[ ] Criar utilizadores só de eventos, só de assaltos e com ambos os acessos.
-[ ] Verificar que o servidor rejeita alterações fora das permissões.
-[ ] Testar desativação/reativação e acesso com sessões já existentes.
-[ ] Correr os testes autenticados e corrigir falhas.
-Reserva do João: lib/server/firebase.ts, components/access-panel.tsx,
-tests/firebase-roles.test.mjs. Não assumir estes ficheiros enquanto a
-reserva não for libertada ou a divisão não for combinada.
+VALIDAÇÃO E LIMITES DESTA ÚLTIMA ENTREGA
+- 34 testes independentes passaram, incluindo três novos testes do pódio.
+- TypeScript, ESLint, build de produção, diff e verificação de segredos
+  passaram. Preview local respondeu 200 com ORGs e o novo CSS.
+- Os seis testes HTTP do conjunto completo dependem de localhost:3000,
+  que estava inativo nesta passagem; os dois testes autenticados foram
+  ignorados. Não declarar estes testes reais como executados novamente.
+- Sem revisão visual automatizada em navegador ou operações em contas
+  reais nesta última entrega. O dono confirmou a atualização do site.
+- Prettier/instalação exata indisponíveis no ambiente local por limitações
+  de rede; dependências locais existentes preservadas.
+- Nenhuma credencial ou alteração de dados reais foi publicada no Git.
 
-PASSO 4 — AGENDA COMPLETA COM FIREBASE REAL
-[ ] Criar, editar e remover eventos diários, grandes e festas pelo site.
-[ ] Adicionar/trocar imagens dos eventos grandes e testar os limites.
-[ ] Guardar alterações e confirmar a agenda noutra sessão/dispositivo.
-[ ] Confirmar entradas automáticas no catálogo e autocomplete.
-[ ] Confirmar que nomes desativados continuam desativados após guardar.
-[ ] Gerar sugestões só para vazios e também substituindo eventos/festas.
-[ ] Confirmar ausência de nomes repetidos e horários vazios quando faltam nomes.
-[ ] Confirmar que nenhum assalto é alterado pelas sugestões.
-[ ] Preencher as duas vagas de confrontos e validar facções, local e rádio.
-[ ] Testar falhas de rede e duas pessoas a editar em simultâneo.
+COMO RETOMAR QUANDO O DONO PEDIR
+1. Ler esta secção e os últimos registos da secção 12; verificar main,
+   PRs e alterações locais. Fazer pull antes de editar.
+2. Confirmar o novo pedido e reservar apenas o respetivo âmbito na main,
+   com responsável/branch/ficheiros; publicar a reserva antes de implementar.
+3. Preservar o trabalho do outro e alinhar qualquer sobreposição.
+4. Executar os testes aplicáveis; segredos só em configuração privada.
+5. Abrir PR, atualizar a coordenação e libertar só a própria reserva.
+6. Verificar o build Cloudflare da nova revisão e o site em produção.
 
-PASSO 5 — TAREFAS LIVRES PROPOSTAS PELO JOÃO
-Reservar individualmente na secção 12 antes de implementar.
-
-DONO-2: reduzir o peso das atualizações públicas.
-- Evitar descarregar o dia inteiro e todas as imagens base64 a cada 30 s.
-- Pedir apenas o que mudou, mantendo a vista atualizada.
-- Rever components/agenda-client.tsx e GET agenda em route.ts.
-- Testar que mudanças chegam à vista pública e dados inalterados não
-  voltam a transferir todas as imagens.
-
-DONO-3: resolver conflitos sem perder o rascunho.
-- Oferecer "Atualizar e manter as minhas alterações" após erro 409.
-- Carregar a base atual e reaplicar o rascunho.
-- Mostrar os horários com alterações concorrentes e permitir decidir.
-- Não sobrescrever silenciosamente o trabalho do outro administrador.
-- Rever saveAll em components/agenda-client.tsx.
-- Testar eventos, festas, confrontos e remoções em conflito.
-
-DONO-4: revisão visual humana.
-- Vista pública e edição em computador e telemóvel.
-- 3D real, desempenho/GPU e alternativa sem WebGL.
-- Fontes, contraste, teclado, foco e movimento reduzido.
-- PNG das duas abas: 1920 x 1080, com nomes longos, imagens,
-  todos os horários ocupados e dias vazios.
-- Registar os ajustes pedidos pelo dono antes de os implementar.
-
-PASSO 6 — VALIDAÇÃO FINAL E PUBLICAÇÃO
-[ ] TypeScript, compilação e testes aplicáveis passam.
-[ ] Testes Firestore reais e autenticados passam num ambiente autorizado.
-[ ] Confirmar que os registos temporários dos testes foram removidos.
-[ ] Escolher/configurar o alojamento de produção com o dono.
-[ ] Configurar segredos fora do Git e usar HTTPS.
-[ ] Manter a configuração inicial principal indisponível ao público.
-[ ] Validar cookies, permissões e controlo de origem no endereço publicado.
-[ ] Validar agenda e exportação no endereço real.
-[ ] Confirmar persistência após reiniciar e acesso de outro dispositivo.
-[ ] Publicar a agenda para consulta de todos e entregar o URL ao dono.
-Ainda não existe publicação pública confirmada nesta passagem.
-
-COMANDOS ÚTEIS
-  npm ci
-  npm run dev -- --host 127.0.0.1 --port 3000
-  node node_modules/typescript/bin/tsc --noEmit --incremental false
-  node --test tests/suggestions.test.mjs tests/access.test.mjs
-  node scripts/test-database.mjs
-  npm run build
-  npm run preview
-
-Os testes de acesso exigem localhost ativo e .dev.vars configurado.
-Os testes autenticados exigem Authentication ativo:
-  PowerShell: $env:FIREBASE_INTEGRATION_TESTS = '1'
-  node --test tests/firebase-roles.test.mjs
-
-REGRA PARA CONTINUAR SEM ESTA CONVERSA
-Fazer pull, ler secções 11/12/13, reservar uma tarefa livre na main e fazer
-push antes de implementar. Ao terminar, registar resultados, libertar só
-a própria reserva e fazer push. Não modificar ficheiros reservados pelo
-outro. Não colocar palavras-passe, tokens nem chaves neste documento.
+Não há nova tarefa atribuída ao João por esta passagem. As antigas
+checklists de publicação/desbloqueio desta secção foram substituídas pelo
+estado acima. O histórico dos registos individuais continua na secção 12.
 
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
