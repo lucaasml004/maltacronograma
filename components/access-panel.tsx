@@ -1,13 +1,16 @@
-﻿"use client";
+"use client";
 import {useEffect, useState} from "react";
 import {Shield, X, LogOut, Users} from "lucide-react";
 import Modal from "./modal";
 import type {AgendaEntry, CatalogItem} from "../lib/schedule";
+import {accessAreas, accessSummary} from "../lib/permissions";
+import type {RankingEntry} from "../lib/rankings";
 export type AccessUser = {
   uid: string;
   email: string;
   events: boolean;
   raids: boolean;
+  orgs?: boolean;
   disabled: boolean;
   owner?: boolean;
 };
@@ -19,6 +22,7 @@ export type ApiData = {
   users: AccessUser[];
   items: CatalogItem[];
   entries: AgendaEntry[];
+  rankings: RankingEntry[];
   version: string;
   unchanged?: boolean;
   error?: string;
@@ -62,6 +66,7 @@ export default function AccessPanel({
     [password, setPassword] = useState(""),
     [events, setEvents] = useState(true),
     [raids, setRaids] = useState(false),
+    [orgs, setOrgs] = useState(false),
     [users, setUsers] = useState<AccessUser[]>([]),
     [resetFor, setResetFor] = useState(""),
     [newPassword, setNewPassword] = useState("");
@@ -112,7 +117,7 @@ export default function AccessPanel({
     setError("");
     setStatus("");
     try {
-      await api("users", {email, password, events, raids});
+      await api("users", {email, password, events, raids, orgs});
       setEmail("");
       setPassword("");
       setStatus("Conta criada. Já pode iniciar sessão com os acessos atribuídos.");
@@ -130,7 +135,7 @@ export default function AccessPanel({
     try {
       await api(
         "users",
-        {uid: u.uid, events: u.events, raids: u.raids, disabled: u.disabled, ...patch},
+        {uid: u.uid, events: u.events, raids: u.raids, orgs: u.orgs === true, disabled: u.disabled, ...patch},
         "PATCH",
       );
       const d = await api("users");
@@ -206,7 +211,7 @@ export default function AccessPanel({
           <>
             <button className={editing ? "admin selected" : "admin"} onClick={() => onEditing(!editing)}>
               <Shield size={16} />
-              {editing ? "Ver como visitante" : "Editar agenda"}
+              {editing ? "Ver como visitante" : "Modo de edição"}
             </button>
             <button
               className="account-button"
@@ -305,11 +310,7 @@ export default function AccessPanel({
               <>
                 <p className="signed-email">{user.email}</p>
                 <p className="access-description">
-                  {user.owner
-                    ? "Administrador principal · Gere contas, eventos e assaltos."
-                    : [user.events ? "Eventos e festas" : "", user.raids ? "Assaltos" : ""]
-                        .filter(Boolean)
-                        .join(" · ")}
+                  {accessSummary(user)}
                 </p>
                 {user.owner && !manage && (
                   <button
@@ -329,6 +330,7 @@ export default function AccessPanel({
                   <>
                     <form onSubmit={create} className="create-user">
                       <h3>Criar acesso</h3>
+                      <p className="access-description">O principal gere contas. Cada colaborador só pode editar as áreas atribuídas ao seu e-mail. ORGs gere facções e guerras; Assaltos gere o seu cronograma e ranking.</p>
                       <label>
                         E-mail
                         <input
@@ -359,7 +361,7 @@ export default function AccessPanel({
                             checked={events}
                             onChange={(e) => setEvents(e.target.checked)}
                           />
-                          Eventos e festas
+                          Interação · eventos e festas
                         </label>
                         <label>
                           <input
@@ -367,10 +369,14 @@ export default function AccessPanel({
                             checked={raids}
                             onChange={(e) => setRaids(e.target.checked)}
                           />
-                          Assaltos
+                          Assaltos · cronograma e ranking
+                        </label>
+                        <label>
+                          <input type="checkbox" checked={orgs} onChange={(e) => setOrgs(e.target.checked)} />
+                          ORGs · facções e guerras
                         </label>
                       </div>
-                      <button className="primary full-width" disabled={busy || (!events && !raids)}>
+                      <button className="primary full-width" disabled={busy || (!events && !raids && !orgs)}>
                         {busy ? "A guardar…" : "Criar conta"}
                       </button>
                     </form>
@@ -385,24 +391,13 @@ export default function AccessPanel({
                           ) : (
                             <>
                               <div className="permission-options">
-                                <label>
-                                  <input
-                                    type="checkbox"
-                                    disabled={busy}
-                                    checked={u.events}
-                                    onChange={(e) => update(u, {events: e.target.checked})}
-                                  />
-                                  Eventos e festas
-                                </label>
-                                <label>
-                                  <input
-                                    type="checkbox"
-                                    disabled={busy}
-                                    checked={u.raids}
-                                    onChange={(e) => update(u, {raids: e.target.checked})}
-                                  />
-                                  Assaltos
-                                </label>
+                                {accessAreas.map(({key, label}) => (
+                                  <label key={key}>
+                                    <input type="checkbox" disabled={busy} checked={u[key] === true}
+                                      onChange={(e) => update(u, {[key]: e.target.checked})} />
+                                    {label}
+                                  </label>
+                                ))}
                               </div>
                               <button
                                 className={u.disabled ? "restore-user" : "disable-user"}
@@ -478,3 +473,4 @@ export default function AccessPanel({
     </>
   );
 }
+

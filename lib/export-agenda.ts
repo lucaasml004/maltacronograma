@@ -1,4 +1,4 @@
-﻿import type {AgendaEntry} from "./schedule";
+import type {AgendaEntry} from "./schedule";
 import {dailyTimes, largeArt, largeTimes, partyTimes, raidTimes} from "./schedule";
 
 export async function exportAgenda({
@@ -49,6 +49,13 @@ export async function exportAgenda({
     while (v.length && g.measureText(v + "…").width > w) v = v.slice(0, -1);
     return v === value ? v : v + "…";
   };
+  const centered = (value: string, x: number, y: number, width: number, size: number, color = "#fff", display = false) => {
+    g.save();
+    g.textAlign = "center";
+    g.font = display ? 'italic 800 ' + size + 'px "Barlow Condensed", Arial' : '500 ' + size + 'px "DM Sans", Arial';
+    text(fit(value, width), x + width / 2, y, size, color, display);
+    g.restore();
+  };
   const find = (kind: string, time: string, lane = 0) =>
     entries.find((e) => e.kind === kind && e.time === time && (e.lane || 0) === lane);
   const hour = (t: string) => (t.endsWith(":00") ? t.slice(0, 2) + "H" : t.replace(":", "H"));
@@ -96,7 +103,7 @@ export async function exportAgenda({
         image.height * scale,
       );
       g.globalAlpha = 1;
-      if (!e?.name) text("Por anunciar", x + 140, y + 155, 21, "#d6cbdc");
+      if (!e?.name) centered("Por anunciar", x + 20, y + 155, w - 40, 21, "#d6cbdc");
       const fade = g.createLinearGradient(0, y + 100, 0, y + h);
       fade.addColorStop(0, "#0000");
       fade.addColorStop(1, "#09090e");
@@ -107,7 +114,7 @@ export async function exportAgenda({
       text(hour(largeTimes[i]), x + 34, y + 46, 27, "#fff", true);
       if (e?.name) {
         g.font = 'italic 800 34px "Barlow Condensed"';
-        text(fit(e.name.toUpperCase(), w - 42), x + 21, y + h - 25, 34, "#fff", true);
+        centered(e.name.toUpperCase(), x + 21, y + h - 25, w - 42, 34, "#fff", true);
       }
     }
     for (const section of [
@@ -122,7 +129,7 @@ export async function exportAgenda({
         rect(section.x + 20, y + 26, 840, 1, "#25252f");
         text(hour(time), section.x + 24, y + 20, 21, accent, true);
         g.font = '500 17px "DM Sans"';
-        text(fit(find(section.kind, time)?.name || "", 725), section.x + 120, y + 19, 17, "#e8e8f0");
+        centered(find(section.kind, time)?.name || "", section.x + 120, y + 19, 725, 17, "#e8e8f0");
       });
     }
   } else {
@@ -143,20 +150,20 @@ export async function exportAgenda({
           const f1 = fit(e.faction1.toUpperCase(), 330),
             vs = "  VS  ",
             f2 = fit(e.faction2.toUpperCase(), 330);
-          text(f1, x + 22, y + 22, 24, "#fff", true);
-          const w1 = g.measureText(f1).width;
-          text(vs, x + 22 + w1, y + 22, 24, accent, true);
-          text(f2, x + 22 + w1 + g.measureText(vs).width, y + 22, 24, "#fff", true);
+          centered(f1, x + 22, y + 22, 340, 24, "#fff", true);
+          centered(vs.trim(), x + 362, y + 22, 76, 24, accent, true);
+          centered(f2, x + 438, y + 22, 340, 24, "#fff", true);
           g.font = '500 13px "DM Sans"';
-          text(
-            fit((e.location + "   /   RÁDIO " + e.radio).toUpperCase(), 750),
+          centered(
+            (e.location + "   /   RÁDIO " + e.radio).toUpperCase(),
             x + 22,
             y + 39,
+            756,
             13,
             "#b9aec6",
           );
         } else {
-          text("Horário livre", x + w / 2 - 53, y + 29, 16, "#77778c");
+          centered("Horário livre", x + 22, y + 29, w - 44, 16, "#77778c");
         }
       }
     });
@@ -174,3 +181,4 @@ export async function exportAgenda({
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
+

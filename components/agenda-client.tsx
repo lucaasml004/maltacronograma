@@ -1,8 +1,10 @@
-﻿"use client";
+"use client";
 import {useCallback, useEffect, useRef, useState} from "react";
 import Link from "next/link";
 import MaltaScene from "./malta-scene";
 import Modal from "./modal";
+import RankingsPanel from "./rankings-panel";
+import {hasAccess, accessSummary} from "../lib/permissions";
 import {exportAgenda} from "../lib/export-agenda";
 import CatalogPanel from "../components/catalog-panel";
 import {
@@ -28,6 +30,7 @@ import {
   MapPin,
   Sparkles,
   RefreshCw,
+  Trophy,
 } from "lucide-react";
 type Entry = {
   id: string;
@@ -125,7 +128,7 @@ export default function AgendaClient() {
     }
   }, []);
   const dirty = JSON.stringify(entries) !== savedSnapshot;
-  const canEdit = (kind: string) => !!user && (!!user.owner || (kind === "raid" ? user.raids : user.events));
+  const canEdit = (kind: string) => hasAccess(user, kind === "raid" ? "raids" : "events");
   const editable = (kind: string) => admin && loaded && !saving && canEdit(kind);
   useEffect(() => {
     lastToday.current = today();
@@ -368,13 +371,17 @@ export default function AgendaClient() {
             [
               ["schedule", "Cronograma", <CalendarDays key="i" size={17} />],
               ["raids", "Assaltos", <Shield key="i" size={17} />],
+              ["rankings", "Rankings", <Trophy key="i" size={17} />],
             ] as const
           ).map(([id, name, icon]) => (
             <button
               key={id}
               className={tab === id ? "tab-active" : ""}
               aria-current={tab === id ? "page" : undefined}
-              onClick={() => setTab(id)}
+              onClick={() => {
+                if (dirty) {setMessage("Guarda ou descarta o rascunho antes de mudar de área."); return;}
+                setTab(id);
+              }}
             >
               {icon}
               {name}
@@ -397,6 +404,8 @@ export default function AgendaClient() {
                 <br />
                 <em>não para.</em>
               </>
+            ) : tab === "rankings" ? (
+              <>Cada facção.<br /><em>O seu lugar.</em></>
             ) : (
               <>
                 Cada confronto.
@@ -408,6 +417,7 @@ export default function AgendaClient() {
           <p>
             {tab === "schedule"
               ? "Eventos, festas e novas histórias. Toda a programação da tua cidade, num só lugar."
+              : tab === "rankings" ? "Acompanha a classificação das facções, os pontos das guerras e os resultados dos assaltos."
               : "Os encontros estão marcados. Consulta as facções, os locais e os rádios de cada confronto."}
           </p>
           <div className="hero-meta">
@@ -427,6 +437,7 @@ export default function AgendaClient() {
         </div>
       </section>
 
+      {tab === "rankings" ? <RankingsPanel user={user} editing={admin} /> : <>
       <section className="poster-toolbar">
         <div className="agenda-intro">
           <span className="eyebrow">A TUA AGENDA</span>
@@ -482,13 +493,7 @@ export default function AgendaClient() {
           <div>
             <strong>Área de edição</strong>
             <p>
-              {user?.owner
-                ? "Acesso principal: eventos, festas e assaltos."
-                : user?.events && user?.raids
-                  ? "Podes editar eventos, festas e assaltos."
-                  : user?.events
-                    ? "Podes editar eventos e festas."
-                    : "Podes editar assaltos."}{" "}
+              {user ? accessSummary(user) : ""}.{" "}
               As alterações ficam públicas ao guardar.
             </p>
           </div>
@@ -650,7 +655,7 @@ export default function AgendaClient() {
                         onClick={() => open(section.kind, time)}
                       >
                         <time>{hours(time)}</time>
-                        <span className={!e ? "unfilled" : ""}>
+                        <span className={"entry-name " + (!e ? "unfilled" : "")}>
                           {!loaded
                             ? pending
                             : e?.name ||
@@ -740,6 +745,7 @@ export default function AgendaClient() {
           </span>
         </div>
       </section>
+      </>}
       <aside className="community-strip">
         <img
           className="community-art"
@@ -871,3 +877,4 @@ export default function AgendaClient() {
     </main>
   );
 }
+
