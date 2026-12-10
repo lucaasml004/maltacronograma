@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {hasAccess} from "../lib/permissions.ts";
-import {rankFactions, normalizedFaction, rankingCategories} from "../lib/rankings.ts";
+import {rankFactions, normalizedFaction, rankingCategories, podiumGroups} from "../lib/rankings.ts";
 import {accountPermissions, rankingCategory, rankingValues, rankingVersion} from "../lib/server/ranking-validation.ts";
 
 test("equipas: ORGs só facções e guerras; Assaltos só o seu ranking; principal tem todas as áreas", () => {
@@ -32,6 +32,25 @@ test("classificação: pontos decrescentes, empates partilham posição e entrad
   assert.deepEqual(rankFactions([]), []);
 });
 
+test("pódio: seleciona os três primeiros por pontos sem alterar a lista original", () => {
+  const entries = [{id: "d", faction: "D", points: -1}, {id: "b", faction: "B", points: 10}, {id: "a", faction: "A", points: 1000000000}, {id: "c", faction: "C", points: 0}];
+  assert.deepEqual(podiumGroups(entries).map(({position, entries: winners}) => [position, winners.map((entry) => entry.id)]), [[1, ["a"]], [2, ["b"]], [3, ["c"]]]);
+  assert.equal(entries[0].id, "d");
+});
+
+test("pódio: preserva todos os empatados e não inventa um segundo lugar", () => {
+  const entries = [{id: "b", faction: "B", points: 10}, {id: "a", faction: "A", points: 10}, {id: "c", faction: "C", points: 3}, {id: "d", faction: "D", points: 1}];
+  assert.deepEqual(podiumGroups(entries).map(({position, entries: winners}) => [position, winners.map((entry) => entry.id)]), [[1, ["a", "b"]], [2, []], [3, ["c"]]]);
+  assert.equal(podiumGroups(Array.from({length: 5}, (_, i) => ({id: String(i), faction: String(i), points: 0})))[0].entries.length, 5);
+});
+
+test("pódio: vazio ou incompleto mantém as posições por conquistar", () => {
+  assert.deepEqual(podiumGroups([]), [1, 2, 3].map((position) => ({position, entries: []})));
+  const groups = podiumGroups([{id: "a", faction: "A", points: -5}]);
+  assert.deepEqual(groups.map((group) => group.entries.length), [1, 0, 0]);
+  assert.equal(groups[0].entries[0].points, -5);
+});
+
 test("pontuações exigem categoria conhecida, inteiro limitado, motivo e versão explícita", () => {
   const valid = {faction: "Malta", points: 20, note: "Resultado confirmado"};
   assert.deepEqual(rankingValues(valid), valid);
@@ -42,4 +61,3 @@ test("pontuações exigem categoria conhecida, inteiro limitado, motivo e versã
   assert.equal(rankingVersion(null), null);
   assert.throws(() => rankingVersion(undefined), (e) => e.status === 400);
 });
-

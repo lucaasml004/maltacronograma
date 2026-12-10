@@ -3,6 +3,7 @@ import {useEffect, useState} from "react";
 import {Check, Plus, RefreshCw, Trophy, X} from "lucide-react";
 import {api, type AccessUser} from "./access-panel";
 import Modal from "./modal";
+import RankingPodium from "./ranking-podium";
 import {hasAccess} from "../lib/permissions";
 import {normalizedFaction, rankFactions, rankingCategories, type RankingCategory, type RankingEntry} from "../lib/rankings";
 
@@ -60,18 +61,19 @@ export default function RankingsPanel({user, editing}: {user: AccessUser | null;
   return (
     <section className="poster rankings-panel" aria-labelledby="rankings-title">
       <div className="ranking-heading">
-        <div><span className="section-kicker">CLASSIFICAÇÃO DA CIDADE</span><h2 id="rankings-title"><Trophy aria-hidden="true" /> Rankings de facções</h2></div>
+        <div><span className="section-kicker">A CLASSIFICAÇÃO DA CIDADE</span><h2 id="rankings-title"><Trophy aria-hidden="true" /> ORGs</h2></div>
         <button className="discard" disabled={busy} onClick={() => setRevision((n) => n + 1)}><RefreshCw size={16} /> Atualizar</button>
       </div>
       <div className="ranking-tabs" aria-label="Categorias de ranking">
         {rankingCategories.map((item) => <button key={item.id} aria-pressed={category === item.id} disabled={busy || !!draft}
-          onClick={() => {setCategory(item.id); setEntries([]); setLoaded(false); setError(""); setStatus("");}}>{item.label}</button>)}
+          onClick={() => {setCategory(item.id); setEntries([]); setLoaded(false); setError(""); setStatus("");}}>Ranking de {item.label}</button>)}
       </div>
       <div className="ranking-heading"><p>Gestão: equipa de <strong>{current.team}</strong>. Pontuação oficial registada pela equipa responsável.</p>
         {canEdit && <button className="primary" disabled={!loaded || busy} onClick={() => {setError(""); setDraft({faction: "", points: "0", note: ""});}}><Plus size={17} /> Adicionar facção</button>}
       </div>
       {error && !draft && <p className="form-error" role="alert">{error}</p>}
       {status && <p className="form-success" role="status">{status}</p>}
+      <RankingPodium entries={entries} label={current.label} loading={!loaded} />
       {!loaded ? <p role="status">{error ? "Não foi possível carregar o ranking. Usa Atualizar para tentar novamente." : "A carregar classificação…"}</p> : rows.length === 0 ?
         <div className="empty-agenda">Ainda não há classificação publicada para {current.label.toLocaleLowerCase("pt-PT")}.</div> :
         <div className="ranking-table-wrap"><table className="ranking-table"><caption>Ranking de {current.label} · maiores pontuações primeiro; empates partilham a posição.</caption>
@@ -93,4 +95,3 @@ export default function RankingsPanel({user, editing}: {user: AccessUser | null;
     </section>
   );
 }
-

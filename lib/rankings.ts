@@ -27,3 +27,8 @@ export function normalizedFaction(name: string) {
   return name.normalize("NFKC").trim().replace(/\s+/gu, " ").toLocaleLowerCase("pt-PT");
 }
 
+// Preserva posições partilhadas: um empate nunca é desfeito para preencher o pódio.
+export function podiumGroups(entries: RankingEntry[]) {
+  const rows = rankFactions(entries);
+  return [1, 2, 3].map((position) => ({position, entries: rows.filter((entry) => entry.position === position)}));
+}

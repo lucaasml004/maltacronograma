@@ -54,6 +54,10 @@ Coleções:
 
 ## Hierarquia e rankings
 
+A navegação pública reúne as classificações na aba **ORGs**, com Ranking de Facções, Ranking de Guerras e Ranking de Assaltos. Cada categoria mostra um pódio de três posições e a tabela completa; empates partilham a posição e vagas vazias aparecem por conquistar.
+
+Na conta principal, **Gerir acessos → Novo acesso** abre um formulário de e-mail, palavra-passe inicial e cartões das áreas de edição. A lista permite pesquisar e-mails e gerir cada colaborador. As permissões só mudam ao clicar em **Guardar acessos**; desativar, alterar a palavra-passe e apagar ficam nas opções da conta.
+
 O administrador principal é o único que cria contas e atribui permissões. No painel **Gerir acessos**, cada e-mail pode receber:
 
 - **Interação:** editar eventos, festas e catálogo de nomes.

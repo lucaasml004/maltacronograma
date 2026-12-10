@@ -18,7 +18,7 @@ export const maltaWorlds = {
     action: "Consultar assaltos", trail: "FACÇÕES · CONFRONTOS · TERRITÓRIO",
   },
   rankings: {
-    label: "Rankings", accent: "#b59aff", glow: "#e4b7ff",
+    label: "ORGs", accent: "#b59aff", glow: "#e4b7ff",
     first: ["UM NOME.", "UMA MARCA."], flourish: "A tua.",
     second: ["CONQUISTA", "O TEU LUGAR."], secondFlourish: "Na Malta.",
     description: "Cada facção escreve a sua história. Acompanha os pontos, as guerras e a classificação.",
