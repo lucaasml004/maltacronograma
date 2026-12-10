@@ -654,6 +654,30 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
     ATENÇÃO: há um assalto de teste na agenda real de 09/12/2026
     ("A MAE DO TIBAS vs O PAI DO TIBAS"); apagar antes de publicar.
 
+
+REGISTO DE TAREFA — CODEX / PEDIDO DO LUCAS (10/12/2026)
+  Identificador: CODEX-CENTRALIZACAO-ACESSOS-ORGS
+  Responsável: Codex desta conversa, por pedido explícito do dono.
+  Estado: RESERVADA.
+  Branch: feat/centralizacao-acessos-orgs.
+  Objetivo: centralizar nomes nas caixas de interação e assaltos, incluindo
+    PNG; ampliar permissões por e-mail para áreas de ORGs e rankings.
+  Áreas reservadas: app/globals.css; components/agenda-client.tsx;
+    components/access-panel.tsx; app/api/malta/[...path]/route.ts;
+    lib/server/firebase.ts; lib/export-agenda.ts; lib/permissions.ts;
+    componentes e módulos novos de rankings; testes e README relacionados.
+  Atualização para o João: o dono pediu ranking de facções para ORGs,
+    pontos em guerras e classificação de facções nos assaltos. Regras de
+    pontuação e responsáveis pelos resultados ainda aguardam definição.
+    Não contar horários agendados como vitórias ou inventar resultados.
+  Sincronização: main remota lida pela integração GitHub em 10/12/2026,
+    base 5346a4f. Checkout original limpo, em fcb1bc4. Git pull e abertura
+    Sites bloqueados por conexão de rede no terminal; usar snapshot exato
+    da main pela integração, sem sobrescrever trabalho local.
+  Estado posterior ao João: não foram encontrados commits posteriores à
+    entrega PR #7 nem modificações locais no checkout original.
+  Entrega: branch e PR; registar testes e limites ao concluir.
+
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
 CURRENT HANDOFF (09/12/2026)
