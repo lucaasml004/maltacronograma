@@ -1,6 +1,6 @@
 COODERNAÇÃO — MALTA CRONOGRAMA
 Passagem de trabalho e coordenação entre colaboradores
-Atualizado em: 09/12/2026
+Atualizado em: 10/12/2026
 ====================================================
 
 
@@ -658,25 +658,46 @@ REGISTO DE TAREFA — DELEGAÇÃO TOTAL AO JOÃO
 REGISTO DE TAREFA — CODEX / PEDIDO DO LUCAS (10/12/2026)
   Identificador: CODEX-CENTRALIZACAO-ACESSOS-ORGS
   Responsável: Codex desta conversa, por pedido explícito do dono.
-  Estado: RESERVADA.
-  Branch: feat/centralizacao-acessos-orgs.
-  Objetivo: centralizar nomes nas caixas de interação e assaltos, incluindo
-    PNG; ampliar permissões por e-mail para áreas de ORGs e rankings.
-  Áreas reservadas: app/globals.css; components/agenda-client.tsx;
-    components/access-panel.tsx; app/api/malta/[...path]/route.ts;
-    lib/server/firebase.ts; lib/export-agenda.ts; lib/permissions.ts;
-    componentes e módulos novos de rankings; testes e README relacionados.
-  Atualização para o João: o dono pediu ranking de facções para ORGs,
-    pontos em guerras e classificação de facções nos assaltos. Regras de
-    pontuação e responsáveis pelos resultados ainda aguardam definição.
-    Não contar horários agendados como vitórias ou inventar resultados.
-  Sincronização: main remota lida pela integração GitHub em 10/12/2026,
-    base 5346a4f. Checkout original limpo, em fcb1bc4. Git pull e abertura
-    Sites bloqueados por conexão de rede no terminal; usar snapshot exato
-    da main pela integração, sem sobrescrever trabalho local.
-  Estado posterior ao João: não foram encontrados commits posteriores à
-    entrega PR #7 nem modificações locais no checkout original.
-  Entrega: branch e PR; registar testes e limites ao concluir.
+  Estado: CÓDIGO CONCLUÍDO E INTEGRADO NA MAIN; reservas libertadas.
+  PR: https://github.com/lucaasml004/maltacronograma/pull/8
+  Merge: 3b47e78c337271fe9f3e621e38c454cbb8d1daaa
+  Autorização: o dono pediu aceitar tudo e deu autorização expressa para
+    integrar/publicar em 10/12/2026; não voltar a pedir a mesma confirmação.
+
+  ATUALIZAÇÃO PARA O JOÃO
+  - Nomes centrados nas caixas dos cronogramas de interação e assaltos,
+    nos cartões grandes e no PNG Full HD.
+  - Hierarquia por e-mail: só o principal cria/edita contas e escolhe áreas.
+    Interação gere eventos/festas/catálogo; Assaltos gere o cronograma e
+    o ranking de assaltos; ORGs gere facções e pontos em guerras.
+  - O dono confirmou expressamente: guerras são da equipa de ORGs;
+    classificação dos assaltos é da equipa de Assaltos.
+  - Nova aba Rankings com categorias Facções, Guerras e Assaltos; totais
+    manuais por facção, observação pública obrigatória, empates na mesma
+    posição e proteção contra escrita/remoção com versão desatualizada.
+  - Verificação de permissões no servidor; contas antigas não recebem
+    ORGs automaticamente. O principal mantém todas as áreas.
+  - Sem dados de exemplo e sem pontos automáticos por assaltos agendados.
+    Fórmulas automáticas e temporadas dependem da definição do dono.
+
+  Validação: 27/27 testes locais (incluem handlers reais com Firebase
+    simulado e tentativas de acesso cruzado), TypeScript OK, ESLint zero,
+    build Vinext OK. HTTP da página 200; ranking inválido 400; escrita
+    anónima 401 e origem externa 403. Verificação de segredos no staging OK.
+  Limites: os pacotes reutilizados do checkout local incluem Next 16.3.4
+    (lockfile pede 16.5.1). Instalação exata e Prettier indisponíveis por
+    bloqueio de rede. Sem teste Firebase real nem revisão visual de
+    navegador/PNG nesta entrega; não apresentar essas verificações como feitas.
+  Publicação: NÃO PUBLICADO. A abertura do repositório Sites falhou na
+    ligação a git.chatgpt-team.site; GitHub por terminal também sem rede.
+    Não existe versão Sites publicada, nem foi alterada a audiência.
+  Sincronização: snapshot exato da main lido pela integração GitHub;
+    branch e merge enviados pela mesma integração. Checkout original
+    C:/Users/pluca/sites/malta-cronograma preservado, incluindo .dev.vars.
+    Trabalho local: C:/Users/pluca/sites/malta-acessos-orgs.
+  Próximo passo: com rede disponível, npm ci, npm run format, testes
+    autenticados e revisão visual; sincronizar origem Sites, configurar
+    os segredos privados e publicar. A publicação já está autorizada.
 
 13. PASSAGEM FINAL — SEQUÊNCIA PARA CONTINUAR
 
