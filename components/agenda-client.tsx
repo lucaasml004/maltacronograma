@@ -1,7 +1,8 @@
-"use client";
+﻿"use client";
 import {useCallback, useEffect, useRef, useState} from "react";
 import Link from "next/link";
-import MaltaScene from "./malta-scene";
+import ImmersiveIntro from "./immersive-intro";
+import {maltaWorlds, type MaltaArea} from "../lib/malta-motion";
 import Modal from "./modal";
 import RankingsPanel from "./rankings-panel";
 import {hasAccess, accessSummary} from "../lib/permissions";
@@ -110,7 +111,7 @@ export default function AgendaClient() {
   const [edit, setEdit] = useState<Entry | null>(null);
   const [message, setMessage] = useState("");
   const [loaded, setLoaded] = useState(false);
-  const [tab, setTab] = useState("schedule");
+  const [tab, setTab] = useState<MaltaArea>("schedule");
   const [busy, setBusy] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState("[]");
   const [user, setUser] = useState<AccessUser | null>(null),
@@ -358,7 +359,8 @@ export default function AgendaClient() {
   const pending = !loaded && <span className="loading-text">A carregar…</span>;
   const isNew = !!edit && !entries.some((e) => e.id === edit.id);
   return (
-    <main className={"poster-app " + (admin ? "editing" : "public-view")}>
+    <main data-area={tab} className={"poster-app immersive-site " + (admin ? "editing" : "public-view")}>
+      <a className="world-skip" href="#malta-content">Ir para o conteúdo</a>
       <header>
         <Link className="wordmark" href="/" aria-label="Malta Roleplay, início">
           <img src="/malta-symbol.webp" width="128" height="128" alt="" />
@@ -390,52 +392,12 @@ export default function AgendaClient() {
         </nav>
         <AccessPanel user={user} onUser={onUser} editing={admin} onEditing={setAdmin} dirty={dirty} />
       </header>
-      <section className="brand-hero" aria-label="Malta Roleplay">
-        <div className="hero-art" aria-hidden="true" />
-        <MaltaScene />
-        <div className="hero-content">
-          <span className="eyebrow">
-            MALTA ROLEPLAY <b>/</b> SANTA GROUP
-          </span>
-          <h1 className={tab === "raids" ? "hero-long" : undefined}>
-            {tab === "schedule" ? (
-              <>
-                A cidade
-                <br />
-                <em>não para.</em>
-              </>
-            ) : tab === "rankings" ? (
-              <>Cada facção.<br /><em>O seu lugar.</em></>
-            ) : (
-              <>
-                Cada confronto.
-                <br />
-                <em>A sua hora.</em>
-              </>
-            )}
-          </h1>
-          <p>
-            {tab === "schedule"
-              ? "Eventos, festas e novas histórias. Toda a programação da tua cidade, num só lugar."
-              : tab === "rankings" ? "Acompanha a classificação das facções, os pontos das guerras e os resultados dos assaltos."
-              : "Os encontros estão marcados. Consulta as facções, os locais e os rádios de cada confronto."}
-          </p>
-          <div className="hero-meta">
-            <Clock3 size={15} />
-            <span>Hora de Portugal</span>
-            <span className="hero-divider" />
-            <span>A tua próxima história começa aqui.</span>
-          </div>
-        </div>
-        <div className="hero-stamp">
-          <img src="/malta-symbol.webp" width="128" height="128" alt="" />
-          <span>
-            FEITO PARA
-            <br />
-            <strong>A NOSSA MALTA.</strong>
-          </span>
-        </div>
-      </section>
+      <ImmersiveIntro area={tab} />
+      <div className="world-ribbon" aria-hidden="true">
+        <div>{Array.from({length: 4}, (_, i) => <span key={i}>MALTA ROLEPLAY <b>✳</b> {maltaWorlds[tab].trail} <b>✳</b></span>)}</div>
+      </div>
+      <div className="world-data" id="malta-content" tabIndex={-1}>
+        <div className="world-content-label"><span>O TEU PRÓXIMO CAPÍTULO</span><strong>{maltaWorlds[tab].label}</strong><span>HORA DE PORTUGAL</span></div>
 
       {tab === "rankings" ? <RankingsPanel user={user} editing={admin} /> : <>
       <section className="poster-toolbar">
@@ -746,7 +708,8 @@ export default function AgendaClient() {
         </div>
       </section>
       </>}
-      <aside className="community-strip">
+      </div>
+      <aside className="community-strip world-outro">
         <img
           className="community-art"
           src="/malta-community.webp"
@@ -759,9 +722,9 @@ export default function AgendaClient() {
         <div>
           <span className="eyebrow">O ESPÍRITO DA MALTA</span>
           <h2>
-            Joga a tua história.
+            Sê parte.
             <br />
-            <em>Respeita a de todos.</em>
+            <em>Faz história.</em>
           </h2>
           <p>Uma comunidade faz-se de boas pessoas.</p>
         </div>
@@ -771,6 +734,7 @@ export default function AgendaClient() {
           <small>É SOBRE PESSOAS.</small>
         </span>
       </aside>
+      <div className="end-wordmark" aria-hidden="true">MALTA</div>
       <footer>
         <span className="footer-brand">
           <img src="/malta-symbol.webp" width="128" height="128" alt="" />
@@ -877,4 +841,3 @@ export default function AgendaClient() {
     </main>
   );
 }
-

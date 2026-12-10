@@ -1,4 +1,4 @@
-# Malta Cronograma
+﻿# Malta Cronograma
 
 Agenda pública da Malta Roleplay, em português de Portugal e no fuso Europe/Lisbon.
 
@@ -11,6 +11,14 @@ Agenda pública da Malta Roleplay, em português de Portugal e no fuso Europe/Li
 - Rankings públicos de facções, guerras e assaltos, com gestão separada por equipa.
 - Catálogo guarda automaticamente os nomes ao publicar uma agenda.
 - Sugestões aleatórias usam o catálogo e ficam em rascunho até guardar. Não alteram assaltos.
+
+## Experiência Malta 3D
+
+A abertura tem duas cenas ligadas pelo scroll nativo. O símbolo Malta extrudido atravessa a composição, gira uma volta completa, reage ao ponteiro e recebe reflexos de ambiente. Interação usa iluminação rosa/vermelha, Assaltos usa tons quentes e Rankings usa violeta. A mesma cena é mantida ao trocar de área.
+
+O link da abertura e o atalho de teclado para conteúdo permitem ir diretamente aos cronogramas ou rankings. O botão **Reduzir movimento** simplifica a abertura para uma cena estática; a preferência de movimento reduzido do sistema faz o mesmo automaticamente. Sem WebGL ou durante perda de contexto, uma alternativa vetorial mantém a identidade visível. O render fica suspenso fora da abertura e com o separador oculto, e a resolução/taxa de desenho são limitadas em dispositivos menores.
+
+O modelo anterior em `components/malta-scene.tsx` foi preservado; a experiência atual usa `components/malta-world.tsx`, `components/immersive-intro.tsx`, `lib/malta-motion.ts` e `app/immersive.css`. As APIs, as permissões e os dados permanecem independentes da apresentação.
 
 ## Executar localmente
 
@@ -81,4 +89,3 @@ O servidor de entrada aceita apenas endereços de loopback, encaminha os pedidos
 O cabeçalho inclui uma cena WebGL com Three.js, carregada após a página. O símbolo da Malta tem geometria extrudida, materiais, luzes e órbitas. A imagem original permanece disponível como alternativa se WebGL não funcionar. A animação respeita a preferência por movimento reduzido e pausa fora da área visível.
 
 O comando node scripts/test-database.mjs valida criação, leitura, atualização, conflitos e acesso público usando registos temporários, removidos no final. O Firebase Authentication tem de estar inicializado antes de criar a conta principal.
-
