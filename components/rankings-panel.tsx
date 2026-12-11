@@ -135,19 +135,17 @@ export default function RankingsPanel({user, editing}: {user: AccessUser | null;
       </div>
       {error && !draft && <p className="form-error" role="alert">{error}</p>}
       {status && <p className="form-success" role="status">{status}</p>}
-      <RankingPodium entries={entries} label={current.label} loading={!loaded} ordinal={category === "wars"} />
+      <RankingPodium entries={entries} label={current.label} loading={!loaded} ordinal={category === "wars"} showLogos={category !== "wars"} />
       {!loaded ? <p role="status">{error ? "Não foi possível carregar o ranking. Usa Atualizar para tentar novamente." : "A carregar classificação…"}</p> : rows.length === 0 ?
         <div className="empty-agenda">Ainda não há classificação publicada para {current.label.toLocaleLowerCase("pt-PT")}.</div> :
-        <div className="ranking-table-wrap"><table className={"ranking-table" + (category === "wars" ? " ranking-table--wars" : "")}><caption>{category === "wars" ? "Classificação final · 3 pontos por vitória e 1 por empate." : "Ranking de " + current.label + " · maiores pontuações primeiro; empates partilham a posição."}</caption>
+        <div className="ranking-table-wrap"><table className="ranking-table"><caption>{category === "wars" ? "Classificação final · 3 pontos por vitória e 1 por empate." : "Ranking de " + current.label + " · maiores pontuações primeiro; empates partilham a posição."}</caption>
           <thead><tr>
             <th scope="col">Posição</th><th scope="col">Facção</th>
-            {category === "wars" && <><th scope="col">Vitória</th><th scope="col">Empate</th><th scope="col">Derrota</th></>}
-            <th scope="col">Pontuação</th>{category !== "wars" && <th scope="col">Observação</th>}{canEdit && <th scope="col">Gestão</th>}
+            <th scope="col">Pontuação</th><th scope="col">Observação</th>{canEdit && <th scope="col">Gestão</th>}
           </tr></thead>
           <tbody>{rows.map((row) => <tr key={row.id}>
             <td>{row.position}º</td><th scope="row">{row.faction}</th>
-            {category === "wars" && <><td>{row.wins ?? 0}</td><td>{row.draws ?? 0}</td><td>{row.losses ?? 0}</td></>}
-            <td className={"ranking-points" + (category === "wars" && row.position <= 2 ? " ranking-points--leader" : "")}>{row.points.toLocaleString("pt-PT")}</td>{category !== "wars" && <td>{row.note}</td>}
+            <td className="ranking-points">{row.points.toLocaleString("pt-PT")}</td><td>{row.note}</td>
             {canEdit && <td><button className="discard" onClick={() => {setError(""); setDraft({faction: row.faction, points: String(row.points), wins: String(row.wins ?? 0), draws: String(row.draws ?? 0), losses: String(row.losses ?? 0), note: row.note, logo: row.logo ?? "", existing: row});}} aria-label={"Editar pontuação de " + row.faction}>Editar</button></td>}
           </tr>)}</tbody>
         </table></div>}

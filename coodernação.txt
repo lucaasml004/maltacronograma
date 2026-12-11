@@ -816,16 +816,28 @@ REGISTO DE TAREFA — HANDOFF E ENCERRAMENTO (10/12/2026)
 REGISTO DE TAREFA — REPOR VISUAL DAS GUERRAS (11/12/2026)
   Identificador: CODEX-GUERRAS-VISUAL-ANTIGO.
   Responsável: Codex desta conversa, pedido direto do dono.
-  Estado: EM CURSO; reserva ativa apenas para esta correção visual.
+  Estado: CÓDIGO CONCLUÍDO E VALIDADO; reserva própria libertada.
   Branch: fix/guerras-visual-antigo.
   Objetivo: repor o pódio anterior e a tabela escura das Guerras,
     retirando a apresentação semelhante a Excel.
   Ficheiros: components/ranking-podium.tsx; components/rankings-panel.tsx;
     app/globals.css; coodernação.txt (registo desta tarefa).
-  Preservar dados, edição de resultados/logótipos, permissões e restantes áreas.
+  Resultado: Guerras volta aos cartões com medalhas/coroa sem os espaços
+    adicionais para logótipos; tabela anterior com posição, facção,
+    pontuação e observação. Removidas a grelha preta e células claras,
+    vermelhas e verdes. Restantes categorias mantêm a apresentação atual.
+  Preservados: resultados guardados, ordem de classificação, edição de
+    vitórias/empates/derrotas e logótipos, permissões e restantes áreas.
+  Validação: 16/16 testes de rankings/validação; TypeScript, ESLint dos
+    componentes alterados, build de produção e git diff --check passaram.
+  Limites: sem revisão visual automatizada; browser partilhado estava
+    em utilização pelo dono. Build mantém aviso de chunk superior a 500 kB.
   Sincronização: git pull bloqueado pela rede local; conector GitHub
     confirmou main = 335a834e593d86f8f88aca5cbbfb5eb937a7d429,
-    igual ao HEAD local limpo. Reserva publicada pelo conector.
+    igual ao HEAD local limpo. Reserva publicada pelo conector no commit
+    e7e9c19b116560598a51e93a968b19af95d4c770 antes de implementar.
+  Entrega: branch e PR publicados pelo conector GitHub; integração e
+    estado do Cloudflare a confirmar após este registo.
 
 13. PASSAGEM FINAL — ENTREGA ENCERRADA (10/12/2026)
 
