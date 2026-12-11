@@ -60,7 +60,15 @@ function server(user) {
     },
     async adminAuth() {},
   };
-  const modules = {"staff-validation": staffValidation, firebase: backend, permissions, rankings, "ranking-validation": rankingValidation, validate: validation, schedule};
+  const modules = {
+    "staff-validation": staffValidation,
+    firebase: backend,
+    permissions,
+    rankings,
+    "ranking-validation": rankingValidation,
+    validate: validation,
+    schedule,
+  };
   const exports = {};
   new Function("require", "exports", compiled)((id) => modules[id.split("/").at(-1)], exports);
   return {
@@ -216,7 +224,6 @@ test("API: categorias e pontuações inválidas nunca escrevem documentos", asyn
     assert.equal(app.docs.size, 0);
   }
 });
-
 
 const staffRow = {folder: "ch-alpha", month: "2026-12", name: "Staff Malta", metrics: {attendance: 90, recruitment: 2, calls: 30, callRating: 4.5}, score: 85, note: "Avaliação mensal", version: null};
 test("Staff API: permissões, separação mensal, privacidade e conflitos", async () => {
