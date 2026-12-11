@@ -839,6 +839,18 @@ REGISTO DE TAREFA — REPOR VISUAL DAS GUERRAS (11/12/2026)
     11/12/2026 às 00:44:51 UTC. Aviso ao João publicado no PR #12
     por pedido do dono, após guardar este handoff.
 
+REGISTO DE TAREFA — AUDITORIA FABLE 11/12 (11/12/2026)
+  Identificador: JOAO-AUDITORIA-FABLE-2.
+  Responsável: João + Claude Code.
+  Estado: RESERVADA (em curso). Branch: fix/auditoria-fable-2.
+  Âmbito: correções das duas auditorias Fable (código e UX): imagens fora
+    do JSON da agenda, cache pública, bugs do rascunho, Guerras (remover,
+    acentos, V-E-D, tabela no telemóvel), agora/a seguir, link por dia,
+    copiar imagem, estados vazios, intro curta em visitas repetidas.
+  Ficheiros: route.ts, lib/server/*, lib/rankings.ts, components/*,
+    app/*.css, lib/export-agenda.ts, tests/*, public/_headers.
+  Não mexer: visual escuro das Guerras (não voltar ao estilo Excel).
+
 13. PASSAGEM FINAL — ENTREGA ENCERRADA (11/12/2026)
 
 PEDIDO ATUAL DO DONO
