@@ -50,7 +50,7 @@ function server(user) {
 }
 const orgs = {uid: "orgs-user", events: false, raids: false, orgs: true};
 const assault = {uid: "raid-user", events: false, raids: true};
-const row = {faction: "Malta", points: 10, note: "Resultado oficial", version: null};
+const row = {faction: "Malta", points: 13, wins: 4, draws: 1, losses: 2, logo: "", note: "Resultado oficial", version: null};
 
 test("API: só a equipa competente escreve cada ranking, incluindo tentativas de elevação pelo corpo", async () => {
   for (const user of [orgs, assault, {...orgs, owner: true}, {uid: "events-user", events: true, raids: false}, null]) {
@@ -68,8 +68,8 @@ test("API: criação duplicada, versões desatualizadas e remoções concorrente
   assert.equal((await app.request({...row, category: "wars"})).status, 200);
   const [path, original] = [...app.docs][0];
   assert.equal((await app.request({...row, faction: " MALTA ", category: "wars"})).status, 409);
-  assert.equal((await app.request({...row, category: "wars", points: 30, version: original.version})).status, 200);
-  assert.equal((await app.request({...row, category: "wars", points: 999, version: original.version})).status, 409);
+  assert.equal((await app.request({...row, category: "wars", points: 30, wins: 10, draws: 0, version: original.version})).status, 200);
+  assert.equal((await app.request({...row, category: "wars", points: 999, wins: 333, draws: 0, version: original.version})).status, 409);
   assert.equal((await app.request({category: "wars", remove: true, id: original.value.id, version: original.version})).status, 409);
   assert.equal(app.docs.get(path).value.points, 30);
   const current = app.docs.get(path);
@@ -82,7 +82,7 @@ test("API pública: lê classificação sem sessão e não expõe os identificad
   app.docs.set("rankings/wars/factions/test", {value: {id: "test", faction: "Malta", points: 10, note: "Oficial", updatedBy: "private-user", email: "private@example.test"}, version: "v1"});
   const result = await app.request(undefined, "GET", "rankings?category=wars");
   assert.equal(result.status, 200);
-  assert.deepEqual(result.data.rankings, [{id: "test", faction: "Malta", points: 10, note: "Oficial", version: "v1"}]);
+  assert.deepEqual(result.data.rankings, [{id: "test", faction: "Malta", points: 10, wins: 0, draws: 0, losses: 0, logo: "", note: "Oficial", version: "v1"}]);
   assert.equal((await app.request(undefined, "GET", "rankings?category=../users")).status, 400);
 });
 

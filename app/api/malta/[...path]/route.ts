@@ -123,7 +123,9 @@ async function handle(req: Request) {
       const category = rankingCategory(new URL(req.url).searchParams.get("category"));
       const rows = await listDocs("rankings/" + category.id + "/factions");
       return response(req, {rankings: rows.map(({value, version}) => ({
-        id: value.id, faction: value.faction, points: value.points, note: value.note, version,
+        id: value.id, faction: value.faction, points: value.points, note: value.note,
+        wins: value.wins ?? 0, draws: value.draws ?? 0, losses: value.losses ?? 0,
+        logo: value.logo ?? "", version,
       }))});
     }
     if (method === "GET" && action === "agenda") {
@@ -205,7 +207,7 @@ async function handle(req: Request) {
           throw new ApiError(400, "Registo do ranking inválido.");
         id = body.id;
       } else {
-        values = rankingValues(body);
+        values = rankingValues(body, category);
         const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalizedFaction(values.faction)));
         id = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
       }

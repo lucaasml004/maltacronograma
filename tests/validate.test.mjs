@@ -79,9 +79,23 @@ test("horários válidos por tipo de entrada", () => {
     400,
   );
   assert.equal(
+    validateEntry(
+      {...base, kind: "raid", time: "17:00", faction1: "a", faction2: "b", location: "c", radio: "1"},
+      date,
+    ).id,
+    "raid_1700_0",
+  );
+  assert.equal(
+    validateEntry(
+      {...base, kind: "raid", time: "23:00", faction1: "a", faction2: "b", location: "c", radio: "1"},
+      date,
+    ).id,
+    "raid_2300_0",
+  );
+  assert.equal(
     status(() =>
       validateEntry(
-        {...base, kind: "raid", time: "17:00", faction1: "a", faction2: "b", location: "c", radio: "1"},
+        {...base, kind: "raid", time: "23:30", faction1: "a", faction2: "b", location: "c", radio: "1"},
         date,
       ),
     ),

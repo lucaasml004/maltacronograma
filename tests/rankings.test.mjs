@@ -1,7 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {hasAccess} from "../lib/permissions.ts";
-import {rankFactions, normalizedFaction, rankingCategories, podiumGroups} from "../lib/rankings.ts";
+import {
+  mergeWarRanking,
+  rankFactions,
+  rankWarEntries,
+  normalizedFaction,
+  rankingCategories,
+  podiumGroups,
+  warStarterRanking,
+} from "../lib/rankings.ts";
 import {accountPermissions, rankingCategory, rankingValues, rankingVersion} from "../lib/server/ranking-validation.ts";
 
 test("equipas: ORGs só facções e guerras; Assaltos só o seu ranking; principal tem todas as áreas", () => {
@@ -51,6 +59,28 @@ test("pódio: vazio ou incompleto mantém as posições por conquistar", () => {
   assert.equal(groups[0].entries[0].points, -5);
 });
 
+test("guerras: mostra a classificação enviada, mantém ordem nos empates e alimenta o top 3", () => {
+  const rows = mergeWarRanking([]);
+  assert.deepEqual(rows.map(({faction, wins, draws, losses, points}) => [faction, wins, draws, losses, points]), [
+    ["Fuzilados", 4, 0, 2, 12],
+    ["Tequilas", 4, 0, 1, 12],
+    ["Japao", 2, 0, 0, 6],
+    ["Grota", 1, 0, 2, 3],
+    ["Imperium Nox", 1, 0, 0, 3],
+    ["CarClube", 0, 0, 1, 0],
+    ["Mexico", 0, 0, 2, 0],
+    ["Narcos", 0, 0, 1, 0],
+    ["Roxos", 0, 0, 3, 0],
+  ]);
+  assert.deepEqual(rankWarEntries(rows).slice(0, 3).map((row) => [row.position, row.faction]), [
+    [1, "Fuzilados"], [2, "Tequilas"], [3, "Japao"],
+  ]);
+  assert.deepEqual(podiumGroups(rows, true).map(({entries}) => entries.map(({faction}) => faction)), [
+    ["Fuzilados"], ["Tequilas"], ["Japao"],
+  ]);
+  assert.equal(mergeWarRanking([{...warStarterRanking[0], wins: 5, points: 15, version: "v1"}])[0].wins, 5);
+});
+
 test("pontuações exigem categoria conhecida, inteiro limitado, motivo e versão explícita", () => {
   const valid = {faction: "Malta", points: 20, note: "Resultado confirmado"};
   assert.deepEqual(rankingValues(valid), valid);
@@ -60,4 +90,18 @@ test("pontuações exigem categoria conhecida, inteiro limitado, motivo e versã
   assert.throws(() => rankingCategory("../users"), (e) => e.status === 400);
   assert.equal(rankingVersion(null), null);
   assert.throws(() => rankingVersion(undefined), (e) => e.status === 400);
+});
+
+test("guerras exigem resultados válidos e preservam o logótipo opcional", () => {
+  const category = rankingCategory("wars");
+  const valid = {faction: "Fuzilados", points: 12, wins: 4, draws: 0, losses: 2, note: "Classificação final"};
+  assert.deepEqual(rankingValues(valid, category), valid);
+  assert.deepEqual(rankingValues({...valid, logo: ""}, category), {...valid, logo: ""});
+  for (const change of [
+    {wins: -1},
+    {draws: 1.5},
+    {losses: "2"},
+  ]) assert.throws(() => rankingValues({...valid, ...change}, category), (e) => e.status === 400);
+  assert.throws(() => rankingValues({...valid, points: 11}, category), (e) => e.status === 400);
+  assert.throws(() => rankingValues({...valid, logo: "https://invalid.test/logo.png"}, category), (e) => e.status === 400);
 });

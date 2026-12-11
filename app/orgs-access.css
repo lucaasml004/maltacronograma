@@ -89,6 +89,8 @@
 .podium-card { position: relative; padding: 22px 15px 25px; min-height: 230px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px solid color-mix(in srgb, var(--medal) 35%, #21202a); border-radius: 16px 16px 3px 3px; background: linear-gradient(145deg, color-mix(in srgb, var(--medal) 10%, #18151e), #111016 65%); box-shadow: inset 0 1px 0 #ffffff12, 0 15px 30px #0005; }
 .podium-place--1 .podium-card { min-height: 255px; border-color: #e7c77f80; box-shadow: inset 0 1px 0 #fff6cf40, 0 0 45px #c79d3c10; }
 .podium-medal { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; color: var(--medal); border: 1px solid color-mix(in srgb, var(--medal) 40%, transparent); background: color-mix(in srgb, var(--medal) 8%, transparent); }
+.podium-logo { width: 72px; height: 72px; margin: -8px 0 10px; border-radius: 12px; object-fit: contain; object-position: center; border: 1px solid #ffffff18; background: #ffffff08; }
+.podium-logo--empty { display: grid; place-items: center; color: #a899b2; border-style: dashed; font: 800 22px "Barlow Condensed", sans-serif; }
 .podium-place--1 .podium-medal { width: 64px; height: 64px; }
 .podium-card h3 { color: var(--medal); font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; margin: 14px 0 12px; }
 .podium-card ul { list-style: none; padding: 0; margin: 0; width: 100%; }
@@ -100,8 +102,14 @@
 .podium-place[data-empty="true"] .podium-card { border-style: dashed; box-shadow: none; }
 .podium-step { height: var(--step-height); border-radius: 0 0 4px 4px; background: linear-gradient(120deg, color-mix(in srgb, var(--medal) 32%, #15101d), color-mix(in srgb, var(--medal) 12%, #15101d)); border: 1px solid color-mix(in srgb, var(--medal) 30%, #15101d); border-top: 4px solid color-mix(in srgb, var(--medal) 50%, #15101d); transform: rotateX(7deg); transform-origin: top; box-shadow: 0 15px 20px #0006; }
 .podium-step > span { display: block; color: color-mix(in srgb, var(--medal) 65%, white); font: 800 44px/1 "Barlow Condensed", sans-serif; opacity: .5; padding-top: 9px; }
+.war-result-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.ranking-logo-field input[type="file"] { display: block; margin-top: 8px; }
+.ranking-logo-preview { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.ranking-logo-preview img { width: 72px; height: 72px; object-fit: contain; border: 1px solid #5d4a63; border-radius: 12px; background: #ffffff08; }
+.ranking-points { color: #ff96b5; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 @media (max-width: 700px) {
   .access-panel-modern.manage-modal { padding: 22px 18px; }
+  .war-result-fields { grid-template-columns: 1fr; }
   .access-panel-title h2 { font-size: 21px; }
   .access-panel-title p { font-size: 12px; }
   .access-title-icon { width: 40px; height: 40px; }

@@ -2273,6 +2273,14 @@ div.confrontation-slot {
 .ranking-table thead th { color: #f3bed4; background: #2c1722; }
 .ranking-table td:nth-child(3) { color: #ff96b5; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ranking-table td:nth-child(4) { max-width: 400px; min-width: 140px; color: #c6bbd1; font-size: 14px; }
+.ranking-table--wars { min-width: 680px; }
+.ranking-table--wars th, .ranking-table--wars td { white-space: nowrap; }
+.ranking-table--wars td:nth-child(4) { max-width: none; min-width: 0; color: inherit; font-size: inherit; }
+.ranking-table--wars thead th { background: #8d1834; color: #fff; }
+.ranking-table--wars tbody tr { background: #f0f2f4; color: #17171b; }
+.ranking-table--wars tbody th, .ranking-table--wars tbody td { border: 1px solid #202026; }
+.ranking-table--wars .ranking-points { background: #f00000; color: #fff; }
+.ranking-table--wars .ranking-points--leader { background: #00e600; color: #101010; }
 .rankings-panel .empty-agenda { margin-top: 16px; }
 .permission-options { flex-wrap: wrap; }
 .modal textarea { width: 100%; min-height: 90px; resize: vertical; font: inherit; color: #fff; background: #19141f; border: 1px solid #594158; border-radius: 8px; padding: 12px; }

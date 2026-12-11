@@ -26,7 +26,7 @@ export const dailyTimes = Array.from({length: 14}, (_, i) => String(10 + i).padS
 );
 export const partyTimes = Array.from({length: 10}, (_, i) => String(14 + i).padStart(2, "0") + ":30");
 export const raidTimes = Array.from({length: 13}, (_, i) => {
-  const n = 1050 + i * 30;
+  const n = 1020 + i * 30;
   return String(Math.floor(n / 60)).padStart(2, "0") + ":" + String(n % 60).padStart(2, "0");
 });
 const normalize = (name: string) => name.trim().toLocaleLowerCase("pt-PT");
