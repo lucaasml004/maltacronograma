@@ -5,6 +5,7 @@ import ImmersiveIntro from "./immersive-intro";
 import {maltaWorlds, type MaltaArea} from "../lib/malta-motion";
 import Modal from "./modal";
 import RankingsPanel from "./rankings-panel";
+import StaffPanel from "./staff-panel";
 import {hasAccess, accessSummary} from "../lib/permissions";
 import {exportAgenda} from "../lib/export-agenda";
 import {warStarterRanking} from "../lib/rankings";
@@ -468,6 +469,7 @@ export default function AgendaClient() {
               ["schedule", "Cronograma", <CalendarDays key="i" size={17} />],
               ["raids", "Assaltos", <Shield key="i" size={17} />],
               ["rankings", "ORGs", <Trophy key="i" size={17} />],
+              ["staff", "Staff", <Shield key="i" size={17} />],
             ] as const
           ).map(([id, name, icon]) => (
             <button
@@ -506,7 +508,9 @@ export default function AgendaClient() {
           <span>HORA DE PORTUGAL</span>
         </div>
 
-        {tab === "rankings" ? (
+        {tab === "staff" ? (
+          <StaffPanel user={user} editing={admin} />
+        ) : tab === "rankings" ? (
           <RankingsPanel user={user} editing={admin} />
         ) : (
           <>

@@ -9,6 +9,7 @@ import * as rankings from "../lib/rankings.ts";
 import * as validation from "../lib/server/validate.ts";
 import * as rankingValidation from "../lib/server/ranking-validation.ts";
 import * as schedule from "../lib/schedule.ts";
+import * as staffValidation from "../lib/server/staff-validation.ts";
 
 const source = readFileSync(new URL("../app/api/malta/[...path]/route.ts", import.meta.url), "utf8");
 const compiled = ts.transpileModule(source, {
@@ -59,14 +60,7 @@ function server(user) {
     },
     async adminAuth() {},
   };
-  const modules = {
-    firebase: backend,
-    permissions,
-    rankings,
-    "ranking-validation": rankingValidation,
-    validate: validation,
-    schedule,
-  };
+  const modules = {"staff-validation": staffValidation, firebase: backend, permissions, rankings, "ranking-validation": rankingValidation, validate: validation, schedule};
   const exports = {};
   new Function("require", "exports", compiled)((id) => modules[id.split("/").at(-1)], exports);
   return {
@@ -221,4 +215,36 @@ test("API: categorias e pontuações inválidas nunca escrevem documentos", asyn
     assert.equal((await app.request(body)).status, 400);
     assert.equal(app.docs.size, 0);
   }
+});
+
+
+const staffRow = {folder: "ch-alpha", month: "2026-12", name: "Staff Malta", metrics: {attendance: 90, recruitment: 2, calls: 30, callRating: 4.5}, score: 85, note: "Avaliação mensal", version: null};
+test("Staff API: permissões, separação mensal, privacidade e conflitos", async () => {
+  for (const user of [null, orgs, assault, {...orgs, owner: true, disabled: true}]) {
+    const app = server(user);
+    assert.equal((await app.request(staffRow, "POST", "staff")).status, user ? 403 : 401);
+    assert.equal(app.docs.size, 0);
+  }
+  const app = server({...orgs, owner: true});
+  assert.equal((await app.request(staffRow, "POST", "staff")).status, 200);
+  assert.equal((await app.request({...staffRow, name: " STAFF MALTA "}, "POST", "staff")).status, 409);
+  const result = await app.request(undefined, "GET", "staff?folder=ch-alpha&month=2026-12");
+  assert.equal(result.status, 200);
+  const row = result.data.staff[0];
+  assert.equal(row.name, staffRow.name);
+  assert.equal(row.metrics.callRating, 4.5);
+  assert.equal(row.updatedBy, undefined);
+  assert.equal(row.updatedAt, undefined);
+  for (const path of ["staff?folder=ch-delta&month=2026-12", "staff?folder=ch-alpha&month=2026-11"]) assert.equal((await app.request(undefined, "GET", path)).data.staff.length, 0);
+  assert.equal((await app.request({...staffRow, score: 90, version: row.version}, "POST", "staff")).status, 200);
+  assert.equal((await app.request({...staffRow, score: 70, version: row.version}, "POST", "staff")).status, 409);
+  assert.equal((await app.request({folder: "ch-alpha", month: "2026-12", id: row.id, remove: true, version: row.version}, "POST", "staff")).status, 409);
+  const fresh = (await app.request(undefined, "GET", "staff?folder=ch-alpha&month=2026-12")).data.staff[0];
+  assert.equal((await app.request({folder: "ch-alpha", month: "2026-12", id: row.id, remove: true, version: fresh.version}, "POST", "staff")).status, 200);
+  assert.equal(app.docs.size, 0);
+});
+test("Staff API: rejeita critérios e valores inválidos; aceita avaliação pendente", async () => {
+  const app = server({...orgs, owner: true});
+  for (const patch of [{folder: "../users"}, {month: "2026-13"}, {score: 101}, {score: -1}, {name: " "}, {metrics: {calls: -1}}, {metrics: {calls: 1.5}}, {metrics: {attendance: 101}}, {metrics: {callRating: 6}}, {metrics: {tickets: 20}}]) assert.equal((await app.request({...staffRow, ...patch}, "POST", "staff")).status, 400);
+  assert.equal((await app.request({...staffRow, score: null, metrics: {}}, "POST", "staff")).status, 200);
 });

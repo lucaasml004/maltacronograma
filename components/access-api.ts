@@ -19,6 +19,7 @@ export type ApiData = {
   items: CatalogItem[];
   entries: AgendaEntry[];
   rankings: RankingEntry[];
+  staff: import("../lib/staff").StaffEntry[];
   version: string;
   unchanged?: boolean;
   error?: string;
