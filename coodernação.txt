@@ -813,6 +813,20 @@ REGISTO DE TAREFA — HANDOFF E ENCERRAMENTO (10/12/2026)
     este handoff. Não interpretar publicação do aviso como leitura/resposta.
   Próximo passo: aguardar novo pedido do dono, sem iniciar implementação.
 
+REGISTO DE TAREFA — REPOR VISUAL DAS GUERRAS (11/12/2026)
+  Identificador: CODEX-GUERRAS-VISUAL-ANTIGO.
+  Responsável: Codex desta conversa, pedido direto do dono.
+  Estado: EM CURSO; reserva ativa apenas para esta correção visual.
+  Branch: fix/guerras-visual-antigo.
+  Objetivo: repor o pódio anterior e a tabela escura das Guerras,
+    retirando a apresentação semelhante a Excel.
+  Ficheiros: components/ranking-podium.tsx; components/rankings-panel.tsx;
+    app/globals.css; coodernação.txt (registo desta tarefa).
+  Preservar dados, edição de resultados/logótipos, permissões e restantes áreas.
+  Sincronização: git pull bloqueado pela rede local; conector GitHub
+    confirmou main = 335a834e593d86f8f88aca5cbbfb5eb937a7d429,
+    igual ao HEAD local limpo. Reserva publicada pelo conector.
+
 13. PASSAGEM FINAL — ENTREGA ENCERRADA (10/12/2026)
 
 PEDIDO ATUAL DO DONO
