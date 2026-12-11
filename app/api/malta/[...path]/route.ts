@@ -19,7 +19,12 @@ import {
 import {largeTimes as big, type AgendaEntry} from "../../../../lib/schedule";
 import {hasAccess} from "../../../../lib/permissions";
 import {normalizedFaction} from "../../../../lib/rankings";
-import {accountPermissions, rankingCategory, rankingValues, rankingVersion} from "../../../../lib/server/ranking-validation";
+import {
+  accountPermissions,
+  rankingCategory,
+  rankingValues,
+  rankingVersion,
+} from "../../../../lib/server/ranking-validation";
 import {
   dateValue,
   emailValue,
@@ -56,6 +61,21 @@ type StoredEntry = AgendaEntry & {updatedBy?: string; updatedAt?: string};
 type Body = Record<string, unknown>;
 type Change = {entry?: unknown; version?: unknown; remove?: unknown};
 const dayCache = new Map<string, {until: number; entries: AgendaEntry[]; version: string}>();
+const rankingCache = new Map<string, {until: number; rows: unknown[]}>();
+// Visitantes partilham a cache do isolate (poupa leituras ao Firestore); quem tem sessão lê sempre fresco.
+const signedIn = (req: Request) =>
+  /(?:^|;\s*)malta_(?:id|refresh)=[^;]/.test(req.headers.get("cookie") || "");
+const PUBLIC_TTL = 30000;
+function remember<T>(cache: Map<string, T & {until: number}>, k: string, value: T) {
+  const now = Date.now();
+  for (const [key, v] of cache) if (v.until < now) cache.delete(key);
+  if (cache.size > 50) cache.clear();
+  const item = {...value, until: now + PUBLIC_TTL};
+  cache.set(k, item);
+  return item;
+}
+const imageUrl = (e: AgendaEntry) =>
+  "/api/malta/image?date=" + e.date + "&id=" + e.id + "&v=" + encodeURIComponent(e.version || "");
 // Resposta pública: sem updatedBy/updatedAt (não expor quem editou).
 function publicEntry(e: StoredEntry): AgendaEntry {
   const copy = {...e};
@@ -66,9 +86,11 @@ function publicEntry(e: StoredEntry): AgendaEntry {
 async function loadDay(date: string, fresh = false) {
   const hit = dayCache.get(date);
   if (!fresh && hit && hit.until > Date.now()) return hit;
-  const entries = (await listDocs<StoredEntry>("days/" + date + "/entries")).map((d) =>
-    publicEntry({...d.value, version: d.version}),
-  );
+  // As imagens vão por URL próprio (cache longa no browser); o JSON da agenda fica leve.
+  const entries = (await listDocs<StoredEntry>("days/" + date + "/entries")).map((d) => {
+    const e = publicEntry({...d.value, version: d.version});
+    return e.image ? {...e, image: imageUrl(e)} : e;
+  });
   const version =
     entries.length +
     ":" +
@@ -76,10 +98,7 @@ async function loadDay(date: string, fresh = false) {
       .map((e) => e.version || "")
       .sort()
       .pop() || "");
-  if (dayCache.size > 200) dayCache.clear();
-  const day = {until: Date.now() + 20000, entries, version};
-  dayCache.set(date, day);
-  return day;
+  return remember(dayCache, date, {entries, version});
 }
 const LIMIT = 5000000;
 // Lê o corpo com limite real de bytes (Content-Length pode faltar, ex.: chunked).
@@ -121,16 +140,46 @@ async function handle(req: Request) {
     if (method !== "GET") sameOrigin(req);
     if (method === "GET" && action === "rankings") {
       const category = rankingCategory(new URL(req.url).searchParams.get("category"));
-      const rows = await listDocs("rankings/" + category.id + "/factions");
-      return response(req, {rankings: rows.map(({value, version}) => ({
-        id: value.id, faction: value.faction, points: value.points, note: value.note,
-        wins: value.wins ?? 0, draws: value.draws ?? 0, losses: value.losses ?? 0,
-        logo: value.logo ?? "", version,
-      }))});
+      // O logótipo não é mostrado no site; só vai para quem tem sessão (editor), para não se perder ao guardar.
+      const editor = signedIn(req);
+      const hit = rankingCache.get(category.id);
+      if (!editor && hit && hit.until > Date.now()) return response(req, {rankings: hit.rows});
+      const rows = (await listDocs("rankings/" + category.id + "/factions")).map(({value, version}) => ({
+        id: value.id,
+        faction: value.faction,
+        points: value.points,
+        note: value.note,
+        wins: value.wins ?? 0,
+        draws: value.draws ?? 0,
+        losses: value.losses ?? 0,
+        logo: value.logo ?? "",
+        version,
+      }));
+      const light = rows.map((r) => ({...r, logo: ""}));
+      remember<{rows: unknown[]}>(rankingCache, category.id, {rows: light});
+      return response(req, {rankings: editor ? rows : light});
+    }
+    if (method === "GET" && action === "image") {
+      const params = new URL(req.url).searchParams;
+      const id = params.get("id") || "";
+      if (!/^event_(1700|1900|2100|2330)_0$/.test(id)) throw new ApiError(404, "Imagem não encontrada.");
+      const doc = await readDoc<StoredEntry>("days/" + dateValue(params.get("date")) + "/entries/" + id);
+      const m = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(doc?.value.image || "");
+      if (!m) throw new ApiError(404, "Imagem não encontrada.");
+      const bin = atob(m[2]);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      // O URL leva a versão do registo: imagem nova = URL novo, por isso pode ficar em cache para sempre.
+      return new Response(bytes, {
+        headers: {
+          "Content-Type": m[1],
+          "Cache-Control": "public, max-age=31536000, immutable",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
     }
     if (method === "GET" && action === "agenda") {
       const params = new URL(req.url).searchParams;
-      const day = await loadDay(dateValue(params.get("date")));
+      const day = await loadDay(dateValue(params.get("date")), signedIn(req));
       return response(
         req,
         params.get("since") === day.version
@@ -208,20 +257,31 @@ async function handle(req: Request) {
         id = body.id;
       } else {
         values = rankingValues(body, category);
-        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalizedFaction(values.faction)));
-        id = Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, "0")).join("");
+        const digest = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(normalizedFaction(values.faction)),
+        );
+        id = Array.from(new Uint8Array(digest))
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("");
       }
       const path = "rankings/" + category.id + "/factions/" + id;
       if (body.remove === true) {
         await commit([{delete: docRoot() + "/" + path, currentDocument: {updateTime: version}}]);
       } else {
-        await commit([writeDoc(path, {id, ...values!, updatedBy: s.user.uid, updatedAt: new Date().toISOString()}, version)]);
+        await commit([
+          writeDoc(
+            path,
+            {id, ...values!, updatedBy: s.user.uid, updatedAt: new Date().toISOString()},
+            version,
+          ),
+        ]);
       }
+      rankingCache.delete(category.id);
       return response(req, {ok: true}, 200, s.tokens);
     }
     if (action === "catalog") {
-      if (!hasAccess(s.user, "events"))
-        throw new ApiError(403, "Sem permissão para gerir nomes de eventos.");
+      if (!hasAccess(s.user, "events")) throw new ApiError(403, "Sem permissão para gerir nomes de eventos.");
       if (method === "GET") {
         const items = await listDocs("catalog");
         return response(req, {items: items.map((d) => d.value)}, 200, s.tokens);
@@ -282,8 +342,7 @@ async function handle(req: Request) {
         const prior = await readDoc("users/" + body.uid);
         if (!prior) throw new ApiError(404, "Conta não encontrada.");
         const permissions = accountPermissions(body);
-        if (typeof body.disabled !== "boolean")
-          throw new ApiError(400, "Permissões inválidas.");
+        if (typeof body.disabled !== "boolean") throw new ApiError(400, "Permissões inválidas.");
         const user = {...prior.value, ...permissions, disabled: body.disabled};
         await commit([writeDoc("users/" + body.uid, user, prior.version)]);
         await adminAuth("update", {localId: body.uid, disableUser: body.disabled});
@@ -317,7 +376,18 @@ async function handle(req: Request) {
       // Só cria nomes novos: reescrever um existente reativava nomes desativados no catálogo.
       const known = new Set((await listDocs("catalog")).map((d) => d.value.id));
       for (const change of body.changes as Change[]) {
-        const e = (change.entry && typeof change.entry === "object" ? change.entry : {}) as Body;
+        if (!change || typeof change !== "object") throw new ApiError(400, "Pedido de alterações inválido.");
+        let e = (change.entry && typeof change.entry === "object" ? change.entry : {}) as Body;
+        // A agenda pública manda a imagem como URL; ao guardar sem a trocar, mantém-se a imagem gravada.
+        if (!change.remove && typeof e.image === "string" && e.image.startsWith("/api/malta/image?")) {
+          const stored =
+            typeof e.kind === "string" && typeof e.time === "string"
+              ? await readDoc<StoredEntry>(
+                  "days/" + date + "/entries/" + key({kind: e.kind, time: e.time, lane: Number(e.lane) || 0}),
+                )
+              : null;
+          e = {...e, image: stored?.value.image || ""};
+        }
         const validated = change.remove
           ? validateEntry(
               {
@@ -337,7 +407,10 @@ async function handle(req: Request) {
         const id = key(validated);
         if (seen.has(id)) throw new ApiError(400, "Há horários repetidos.");
         seen.add(id);
-        if (change.version !== null && typeof change.version !== "string")
+        if (
+          change.version !== null &&
+          (typeof change.version !== "string" || !/^\d{4}-\d{2}-\d{2}T[\d:.]+Z$/.test(change.version))
+        )
           throw new ApiError(400, "Versão do registo em falta.");
         const path = "days/" + date + "/entries/" + id;
         if (change.remove) {
@@ -370,10 +443,10 @@ async function handle(req: Request) {
     throw new ApiError(404, "Operação não encontrada.");
   } catch (e) {
     if (e instanceof ApiError) return response(req, {error: e.message}, e.status);
+    console.error(e);
     return response(req, {error: "Não foi possível concluir o pedido. Tenta novamente."}, 500);
   }
 }
 export const GET = handle;
 export const POST = handle;
 export const PATCH = handle;
-

@@ -20,7 +20,8 @@ export function hasAccess(user: AccessProfile | null | undefined, area: AccessSc
 export function accessSummary(user: AccessProfile) {
   return user.owner
     ? "Administrador principal · todas as áreas e gestão de contas"
-    : accessAreas.filter(({key}) => hasAccess(user, key)).map(({label}) => label).join(" · ") ||
-        "Sem permissões de edição";
+    : accessAreas
+        .filter(({key}) => hasAccess(user, key))
+        .map(({label}) => label)
+        .join(" · ") || "Sem permissões de edição";
 }
-
