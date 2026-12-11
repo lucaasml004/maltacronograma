@@ -842,7 +842,16 @@ REGISTO DE TAREFA — REPOR VISUAL DAS GUERRAS (11/12/2026)
 REGISTO DE TAREFA — AUDITORIA FABLE 11/12 (11/12/2026)
   Identificador: JOAO-AUDITORIA-FABLE-2.
   Responsável: João + Claude Code.
-  Estado: RESERVADA (em curso). Branch: fix/auditoria-fable-2.
+  Estado: INTEGRADO (PR #13, merge 886040c); reserva libertada.
+  Resultado: agenda pública ~5 KB (imagens em /api/malta/image com cache
+    imutável); cache 30 s para visitantes, editores leem fresco; bugs do
+    rascunho corrigidos; agora/a seguir, link partilhável, copiar imagem,
+    dia anterior/seguinte; Guerras com V-E-D, sem acentos duplicados e com
+    remover; limpeza dos conectores do template e dependências sem uso.
+  Validação: tsc, eslint 0, 37 unitários + 6 HTTP (MALTA_HTTP_TESTS=1)
+    contra servidor local com Firebase real (só leituras), build.
+  Por fazer (precisa do dono): webhook Discord, uptime, backups Firestore,
+    rate limiting Cloudflare, nonces na CSP, arte sem texto nos eventos.
   Âmbito: correções das duas auditorias Fable (código e UX): imagens fora
     do JSON da agenda, cache pública, bugs do rascunho, Guerras (remover,
     acentos, V-E-D, tabela no telemóvel), agora/a seguir, link por dia,
