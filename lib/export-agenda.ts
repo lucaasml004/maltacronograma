@@ -6,12 +6,14 @@ export async function exportAgenda({
   date,
   label,
   tab,
+  copy = false,
 }: {
   entries: AgendaEntry[];
   date: string;
   label: string;
   tab: string;
-}) {
+  copy?: boolean;
+}): Promise<boolean> {
   await document.fonts.ready;
   const canvas = document.createElement("canvas");
   canvas.width = 1920;
@@ -49,10 +51,20 @@ export async function exportAgenda({
     while (v.length && g.measureText(v + "…").width > w) v = v.slice(0, -1);
     return v === value ? v : v + "…";
   };
-  const centered = (value: string, x: number, y: number, width: number, size: number, color = "#fff", display = false) => {
+  const centered = (
+    value: string,
+    x: number,
+    y: number,
+    width: number,
+    size: number,
+    color = "#fff",
+    display = false,
+  ) => {
     g.save();
     g.textAlign = "center";
-    g.font = display ? 'italic 800 ' + size + 'px "Barlow Condensed", Arial' : '500 ' + size + 'px "DM Sans", Arial';
+    g.font = display
+      ? "italic 800 " + size + 'px "Barlow Condensed", Arial'
+      : "500 " + size + 'px "DM Sans", Arial';
     text(fit(value, width), x + width / 2, y, size, color, display);
     g.restore();
   };
@@ -174,11 +186,18 @@ export async function exportAgenda({
   text(date + "  ·  EUROPE/LISBON", 1560, 1049, 13, muted);
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) throw Error("PNG export failed.");
+  // Copiar para a área de transferência (colar direto no Discord); se o browser não deixar, descarrega.
+  if (copy && typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({"image/png": blob})]);
+      return true;
+    } catch {}
+  }
   const url = URL.createObjectURL(blob),
     a = document.createElement("a");
   a.href = url;
   a.download = "malta-" + (tab === "schedule" ? "cronograma" : "assaltos") + "-" + date + ".png";
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
+  return false;
 }
-

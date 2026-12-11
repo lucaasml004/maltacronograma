@@ -254,4 +254,3 @@ export function response(req: Request, data: unknown, status = 200, tokens?: Ses
   }
   return new Response(JSON.stringify(data), {status, headers});
 }
-
