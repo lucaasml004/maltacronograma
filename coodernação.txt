@@ -1,6 +1,6 @@
 COODERNAÇÃO — MALTA CRONOGRAMA
 Passagem de trabalho e coordenação entre colaboradores
-Atualizado em: 10/12/2026
+Atualizado em: 11/12/2026
 ====================================================
 
 
@@ -430,15 +430,12 @@ do tempo ou uma reserva antiga como autorização para ocupar trabalho alheio.
 
 12. REGISTO DE PASSAGEM
 
-Estado atual (10/12/2026; ver passagem final na secção 13):
-  Entrega desta conversa encerrada por pedido do dono; site confirmado
-  por ele como atualizado. Novos pedidos serão feitos posteriormente.
-  PRs #1 a #11 integrados; registos abaixo preservam o histórico.
-  As entregas anteriores do João e desta conversa têm reservas libertadas,
-  conforme os respetivos registos finais; não interpretar estados antigos
-  de bloqueio/reserva como tarefas novas automaticamente atribuídas.
-  Nenhuma nova implementação iniciada nesta passagem.
-  Só retomar após novo pedido, sincronizando main e publicando reserva.
+Estado atual (11/12/2026; ver passagem final na secção 13):
+  PRs #1 a #12 integrados. Última correção: visual anterior das Guerras
+  reposto por pedido do dono; código 29e084d, Cloudflare concluído.
+  Entrega encerrada; nenhuma reserva própria ativa ou nova tarefa para João.
+  Registos históricos preservados; não interpretar reservas antigas como
+  tarefas novas. Só retomar após novo pedido, sincronizando main e reserva.
 
 Histórico das entregas (ler sempre o registo final de cada tarefa):
 
@@ -816,7 +813,7 @@ REGISTO DE TAREFA — HANDOFF E ENCERRAMENTO (10/12/2026)
 REGISTO DE TAREFA — REPOR VISUAL DAS GUERRAS (11/12/2026)
   Identificador: CODEX-GUERRAS-VISUAL-ANTIGO.
   Responsável: Codex desta conversa, pedido direto do dono.
-  Estado: CÓDIGO CONCLUÍDO E VALIDADO; reserva própria libertada.
+  Estado: INTEGRADO E PUBLICADO; entrega encerrada e reserva libertada.
   Branch: fix/guerras-visual-antigo.
   Objetivo: repor o pódio anterior e a tabela escura das Guerras,
     retirando a apresentação semelhante a Excel.
@@ -836,83 +833,71 @@ REGISTO DE TAREFA — REPOR VISUAL DAS GUERRAS (11/12/2026)
     confirmou main = 335a834e593d86f8f88aca5cbbfb5eb937a7d429,
     igual ao HEAD local limpo. Reserva publicada pelo conector no commit
     e7e9c19b116560598a51e93a968b19af95d4c770 antes de implementar.
-  Entrega: branch e PR publicados pelo conector GitHub; integração e
-    estado do Cloudflare a confirmar após este registo.
+  Entrega: PR #12 integrado na main, commit
+    29e084d19783be61adceabff3f6fce8b3d9dfcd1.
+    Workers Builds: maltacronograma concluído com sucesso em
+    11/12/2026 às 00:44:51 UTC. Aviso ao João publicado no PR #12
+    por pedido do dono, após guardar este handoff.
 
-13. PASSAGEM FINAL — ENTREGA ENCERRADA (10/12/2026)
+13. PASSAGEM FINAL — ENTREGA ENCERRADA (11/12/2026)
 
 PEDIDO ATUAL DO DONO
-O dono confirmou que o site já está atualizado e pediu handoff/aviso ao
-João. Fará novas atualizações posteriormente. Encerrar esta entrega;
-não iniciar novas funcionalidades ou tarefas antigas por iniciativa própria.
+Guardar a entrega no GitHub, avisar o João e encerrar. Não iniciar novas
+funcionalidades nem retomar tarefas antigas sem novo pedido do dono.
 
 BASE E PRODUÇÃO
 - Repositório: https://github.com/lucaasml004/maltacronograma
 - Branch partilhada: main.
-- Código da entrega: PR #11, merge ff7751675f510522e6a0e5a37b04f9a3ed53c262.
-- Revisão publicada e verificada no GitHub:
-  83402b4f2dd3a1802152dd71870f5fbe181144ff.
-- Worker de produção: maltacronograma, Cloudflare Workers Builds.
-- Check Workers Builds: maltacronograma concluído com sucesso em
-  10/12/2026 às 20:15:54 UTC.
-- Versão Cloudflare: 373ec204-daf5-4454-b5ef-64f022548c6d.
+- Último código: PR #12, merge 29e084d19783be61adceabff3f6fce8b3d9dfcd1.
+- PR: https://github.com/lucaasml004/maltacronograma/pull/12
+- Site: https://maltacronograma.a35710.workers.dev
+- Worker: maltacronograma; integração existente Cloudflare Workers Builds.
+- Check do código acima: concluído com sucesso em 11/12/2026, 00:44:51 UTC.
 - Build:
-  https://dash.cloudflare.com/a27caf19c1a7be07764779979f385d0e/workers/services/view/maltacronograma/production/builds/876dea35-ca57-4484-a6e7-55ed5a414f00
-- O dono confirmou nesta conversa que o site já estava atualizado.
-  O endereço público não foi fornecido nem inspecionado diretamente
-  por este agente; essa confirmação não equivale a uma auditoria completa.
-- Futuras alterações em main usam a integração de deploy já existente.
-  O projeto do plugin Sites não é o alojamento de produção deste Worker.
+  https://dash.cloudflare.com/a27caf19c1a7be07764779979f385d0e/workers/services/view/maltacronograma/production/builds/bbb72f22-a4fb-46fc-a4a1-3c76073a5d05
+- Este handoff posterior altera apenas documentação. Não houve nova
+  auditoria visual do site público nem operações em contas reais.
+- Futuras alterações em main usam o deploy existente. O plugin Sites
+  não é o alojamento de produção deste Worker.
 
 O QUE O JOÃO PRECISA DE SABER
-- PRs #1 a #7: entregas anteriores do João integradas. O histórico da
-  secção 12 regista testes reais de Authentication/Firestore; não repetir
-  a antiga checklist de desbloqueio ou tentar integrar novamente o PR #1.
-- PR #8: nomes centrados nos cronogramas e PNG; hierarquia por e-mail;
-  equipa ORGs gere facções/guerras, equipa Assaltos gere cronograma/ranking
-  de assaltos, principal gere contas e tem todas as áreas.
-- PRs #9/#10: abertura 3D imersiva com duas cenas, movimento por scroll,
-  metal/reflexos/profundidade e alternativa com movimento reduzido;
-  botão de explorar colocado abaixo da descrição, sem sobreposição.
-- PR #11: navegação ORGs com Ranking de Facções, Guerras e Assaltos.
-  Pódio top 3 com empates reais e posições por conquistar; tabela mantida.
-  Gerir acessos abre diretamente o painel; Novo acesso tem e-mail,
-  palavra-passe e cartões de áreas; pesquisa e opções por colaborador.
-  Permissões só mudam ao clicar em Guardar acessos.
-- Componentes de acessos separados em access-panel.tsx, access-api.ts,
-  access-manager.tsx e permission-picker.tsx; imports antigos de api/tipos
-  continuam compatíveis por reexport. Não reintroduzir o painel anterior.
-- Pódio: ranking-podium.tsx + podiumGroups em lib/rankings.ts.
-  CSS novo em app/orgs-access.css, importado pelo layout.
-- Preservar permissões também no servidor, posições empatadas,
-  ausência de dados fictícios, controlo de conflitos e exportação PNG.
+- PRs #1 a #11 continuam integrados; os detalhes e testes dessas entregas
+  estão no histórico da secção 12. Não repetir a antiga checklist de
+  desbloqueio do Firebase nem voltar a integrar PRs já concluídos.
+- Commit 335a834 adicionou resultados de Guerras editáveis, logótipos e
+  classificação inicial. A correção visual do PR #12 preserva esses dados,
+  a edição e a ordem de classificação atuais.
+- Por pedido do dono, Guerras voltou ao pódio com medalhas/coroa sem os
+  espaços adicionais de logótipos e à tabela escura com posição, facção,
+  pontuação e observação. Não repor a grelha clara com células vermelhas
+  e verdes, rejeitada pelo dono por parecer Excel.
+- Vitórias, empates, derrotas e logótipos continuam no editor. O logótipo
+  guardado não é exibido no pódio clássico das Guerras.
+- Facções e Assaltos mantêm o aspeto atual. Preservar permissões no
+  servidor: ORGs gere facções/guerras, Assaltos gere a sua área e ranking,
+  principal gere contas e tem todas as áreas.
+- Preservar gestão de e-mails do PR #11, abertura 3D dos PRs #9/#10,
+  controlo de conflitos e exportação PNG.
+- Ficheiros desta correção: components/ranking-podium.tsx,
+  components/rankings-panel.tsx e app/globals.css.
 
 VALIDAÇÃO E LIMITES DESTA ÚLTIMA ENTREGA
-- 34 testes independentes passaram, incluindo três novos testes do pódio.
-- TypeScript, ESLint, build de produção, diff e verificação de segredos
-  passaram. Preview local respondeu 200 com ORGs e o novo CSS.
-- Os seis testes HTTP do conjunto completo dependem de localhost:3000,
-  que estava inativo nesta passagem; os dois testes autenticados foram
-  ignorados. Não declarar estes testes reais como executados novamente.
-- Sem revisão visual automatizada em navegador ou operações em contas
-  reais nesta última entrega. O dono confirmou a atualização do site.
-- Prettier/instalação exata indisponíveis no ambiente local por limitações
-  de rede; dependências locais existentes preservadas.
+- 16/16 testes de rankings e validação passaram.
+- TypeScript, ESLint dos componentes alterados, build de produção,
+  git diff --check e verificação de segredos passaram.
+- Sem nova revisão visual automatizada; browser partilhado estava em uso
+  pelo dono. Não declarar testes autenticados ou Firebase como repetidos.
+- Build mantém aviso de chunk superior a 500 kB.
 - Nenhuma credencial ou alteração de dados reais foi publicada no Git.
 
-COMO RETOMAR QUANDO O DONO PEDIR
-1. Ler esta secção e os últimos registos da secção 12; verificar main,
-   PRs e alterações locais. Fazer pull antes de editar.
-2. Confirmar o novo pedido e reservar apenas o respetivo âmbito na main,
-   com responsável/branch/ficheiros; publicar a reserva antes de implementar.
-3. Preservar o trabalho do outro e alinhar qualquer sobreposição.
-4. Executar os testes aplicáveis; segredos só em configuração privada.
-5. Abrir PR, atualizar a coordenação e libertar só a própria reserva.
-6. Verificar o build Cloudflare da nova revisão e o site em produção.
-
-Não há nova tarefa atribuída ao João por esta passagem. As antigas
-checklists de publicação/desbloqueio desta secção foram substituídas pelo
-estado acima. O histórico dos registos individuais continua na secção 12.
+ENCERRAMENTO E RETOMA
+- Nenhuma reserva própria ativa. Nenhuma nova tarefa atribuída ao João.
+- João avisado com menção @Papagrande97 no PR #12 após publicar este
+  documento. Publicar o aviso não significa que foi lido/respondido.
+- Ao retomar, fazer git pull, ler esta secção e os últimos registos da
+  secção 12; verificar alterações locais e reservas dos outros.
+- Reservar na main apenas o novo pedido antes de implementar. Abrir PR,
+  validar, atualizar a coordenação e libertar só a própria reserva.
 
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
