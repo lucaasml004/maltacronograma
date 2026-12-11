@@ -93,3 +93,7 @@ O servidor de entrada aceita apenas endereços de loopback, encaminha os pedidos
 O cabeçalho inclui uma cena WebGL com Three.js, carregada após a página. O símbolo da Malta tem geometria extrudida, materiais, luzes e órbitas. A imagem original permanece disponível como alternativa se WebGL não funcionar. A animação respeita a preferência por movimento reduzido e pausa fora da área visível.
 
 O comando node scripts/test-database.mjs valida criação, leitura, atualização, conflitos e acesso público usando registos temporários, removidos no final. O Firebase Authentication tem de estar inicializado antes de criar a conta principal.
+
+## Staff
+
+A aba Staff re?ne 17 pastas em Staff e ORGs e Legal, com avalia??es mensais. Assiduidade (%) e recrutamentos feitos são comuns; CH inclui chamados e avaliação (0–5). REC usa o recrutamento comum sem duplicação. AJ e Influenciadores t?m critérios específicos por confirmar. A pontuação manual opcional (0–100) ordena o ranking enquanto se definem os pesos; campos vazios ficam pendentes e empates partilham posição. Apenas a conta principal em modo de edição gere estas avalia??es. A consulta ? pública, incluindo observações. Dados em `staff/{pasta}/months/{AAAA-MM}/members/{hashDoNome}`, com versões para impedir sobrescritas concorrentes.

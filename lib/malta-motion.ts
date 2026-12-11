@@ -1,4 +1,4 @@
-export type MaltaArea = "schedule" | "raids" | "rankings";
+export type MaltaArea = "schedule" | "raids" | "rankings" | "staff";
 export type MaltaMotion = {
   progress: number;
   pointerX: number;
@@ -7,6 +7,14 @@ export type MaltaMotion = {
   paused: boolean;
 };
 export const maltaWorlds = {
+  staff: {
+    label: "Staff", accent: "#68e0ce", glow: "#c2fff0",
+    first: ["QUEM FAZ", "ACONTECER."], flourish: "A equipa.",
+    second: ["DEDICAÇÃO", "QUE CONTA."], secondFlourish: "Todos os dias.",
+    description: "Conhece os staffs e acompanha o trabalho de cada pasta da Malta.",
+    secondDescription: "Assiduidade, recrutamento e os indicadores de cada equipa. Consulta a classificação mensal.",
+    action: "Explorar o staff", trail: "EQUIPA · PRINCÍPIOS · RECONHECIMENTO",
+  },
   schedule: {
     label: "Interação",
     accent: "#ff315b",

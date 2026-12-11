@@ -8,7 +8,7 @@ import ts from "typescript";
 import * as motion from "../lib/malta-motion.ts";
 
 test("a trajetória permanece finita e dentro dos limites mesmo com scroll fora da secção", () => {
-  for (const area of ["schedule", "raids", "rankings"])
+  for (const area of ["schedule", "raids", "rankings", "staff"])
     for (const compact of [false, true]) {
       for (const progress of [-1, 0, 0.25, 0.5, 0.75, 1, 100, NaN, Infinity]) {
         const pose = motion.getMaltaPose(progress, area, compact);
@@ -68,7 +68,7 @@ test("a abertura renderiza no servidor em todas as áreas e permite saltar diret
           : nativeRequire(id),
     exports,
   );
-  for (const area of ["schedule", "raids", "rankings"]) {
+  for (const area of ["schedule", "raids", "rankings", "staff"]) {
     const html = renderToStaticMarkup(createElement(exports.default, {area}));
     assert.equal((html.match(/<h1>/g) || []).length, 1);
     assert.ok(html.includes('href="#malta-content"'));

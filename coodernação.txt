@@ -923,3 +923,23 @@ ENCERRAMENTO E RETOMA
 ====================================================
 IMPORTANTE: ESTE DOCUMENTO NÃO CONTÉM SEGREDOS.
 NÃO ADICIONAR PALAVRAS-PASSE, TOKENS OU CHAVES PRIVADAS.
+
+
+14. ENTREGA STAFF - 11/12/2026 (ATUAL)
+
+Pedido do dono: enviar a aba Staff para o GitHub e avisar o João, pelo procedimento habitual. Esta secção complementa e atualiza o encerramento anterior.
+
+- Branch: feat/staff-rankings. Implementação concluída; sem reserva ativa.
+- Base integrada: origin/main face9ce, incluindo a auditoria Fable do PR #13. Conflitos resolvidos preservando as melhorias do João.
+- Aba Staff: 17 pastas, grupos Staff e ORGs e Legal, pesquisa, avaliações mensais, top 3 com empates e tabela de indicadores.
+- Comuns: assiduidade (%) e recrutamentos feitos. REC usa este recrutamento sem duplicar o indicador.
+- CH ALPHA/DELTA: chamados atendidos e avaliação de chamados (0-5). ASSALTOS: ações teladas. DISCORD: suportes atendidos. EVENTOS/ENT: eventos puxados. FESTAS: festas puxadas. MENTORIA: mentorias feitas. TICKETS ALPHA/DELTA: tickets atendidos.
+- AJ ALPHA/DELTA e INFLUENCIADORES: critérios específicos por confirmar. DP, LEGAL e ORGs têm os princípios comuns.
+- Pesos ainda não definidos pelo dono: pontuação manual opcional de 0-100 como solução provisória. Valores vazios ficam pendentes, sem ranking até haver pontuação. Não interpretar esta escala como fórmula aprovada.
+- Edição exclusiva da conta principal em modo de edição, validada no servidor. Consulta e observações públicas.
+- Firebase: staff/{pasta}/months/{AAAA-MM}/members/{hashDoNome}; versões impedem sobrescritas concorrentes e duplicados por nome normalizado.
+- Verificação após integração: TypeScript OK; npm test 41 passam, 8 ignorados; build OK. Sem teste autenticado de escrita real nem revisão visual automatizada. Aviso existente de bundle acima de 500 kB.
+- Publicação anterior desta conversa: Cloudflare Worker maltacronograma, versão 179e6694-bf22-40f2-a524-2bee94013b8f. Site e GET Staff responderam HTTP 200. Essa publicação precedeu a integração do PR #13 neste checkout; a main deve manter ambas as entregas.
+- Produção: https://maltacronograma.a35710.workers.dev. O alojamento real é Cloudflare direto; não publicar pelo registo Sites antigo.
+- Aviso habitual: mencionar @Papagrande97 no PR desta entrega com resumo, validação e pendências. O envio do aviso não confirma leitura.
+- Nenhuma tarefa nova atribuída ao João. Critérios e pesos adicionais aguardam o dono. Não incluir credenciais no Git.

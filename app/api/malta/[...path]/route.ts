@@ -33,6 +33,7 @@ import {
   text,
   validateEntry,
 } from "../../../../lib/server/validate";
+import {staffContext, staffValues} from "../../../../lib/server/staff-validation";
 export const dynamic = "force-dynamic";
 async function catalogRecord(kind: string, name: string) {
   const normalized = name.trim().toLocaleLowerCase("pt-PT");
@@ -138,6 +139,12 @@ async function handle(req: Request) {
     const action = new URL(req.url).pathname.split("/api/malta/")[1];
     const method = req.method;
     if (method !== "GET") sameOrigin(req);
+    if (method === "GET" && action === "staff") {
+      const params = new URL(req.url).searchParams;
+      const {folder, month} = staffContext(params.get("folder"), params.get("month"));
+      const rows = await listDocs("staff/" + folder.id + "/months/" + month + "/members");
+      return response(req, {staff: rows.map(({value, version}) => ({id: value.id, name: value.name, metrics: value.metrics, score: value.score ?? null, note: value.note, version}))});
+    }
     if (method === "GET" && action === "rankings") {
       const category = rankingCategory(new URL(req.url).searchParams.get("category"));
       // O logótipo não é mostrado no site; só vai para quem tem sessão (editor), para não se perder ao guardar.
@@ -244,6 +251,25 @@ async function handle(req: Request) {
       return response(req, {user}, 200, {idToken: login.idToken, refreshToken: login.refreshToken});
     }
     const s = s0!;
+    if (action === "staff" && method === "POST") {
+      if (!s.user.owner || s.user.disabled) throw new ApiError(403, "Só o administrador principal pode gerir o staff.");
+      const {folder, month} = staffContext(body.folder, body.month);
+      const version = rankingVersion(body.version);
+      let id: string;
+      let values: ReturnType<typeof staffValues> | undefined;
+      if (body.remove === true) {
+        if (typeof body.id !== "string" || !/^[a-f0-9]{64}$/.test(body.id) || !version) throw new ApiError(400, "Registo de staff inválido.");
+        id = body.id;
+      } else {
+        values = staffValues(body, folder.id);
+        const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalizedFaction(values.name)));
+        id = Array.from(new Uint8Array(digest)).map(byte => byte.toString(16).padStart(2, "0")).join("");
+      }
+      const path = "staff/" + folder.id + "/months/" + month + "/members/" + id;
+      if (body.remove === true) await commit([{delete: docRoot() + "/" + path, currentDocument: {updateTime: version}}]);
+      else await commit([writeDoc(path, {id, ...values!, updatedBy: s.user.uid, updatedAt: new Date().toISOString()}, version)]);
+      return response(req, {ok: true}, 200, s.tokens);
+    }
     if (action === "rankings" && method === "POST") {
       const category = rankingCategory(body.category);
       if (!hasAccess(s.user, category.scope))
